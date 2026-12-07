@@ -4,21 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Controle Manutenção Informática</title>
-<meta name="theme-color" content="#1240e0">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f4f6fb;--card:#fff;--ink:#0d1020;--mut:#5a6178;--line:#d9deec;--zone:#eef2ff;--blue:#1240e0;--err:#c4122f;--ok:#0b7a4b}
-@media (prefers-color-scheme:dark){:root{--bg:#0a0d18;--card:#121728;--ink:#e8ebf7;--mut:#9aa2bd;--line:#262d45;--zone:#161d38;--blue:#5b80ff;--err:#ff6b81;--ok:#4fd39a}}
+:root{--bg:#f5f5f5;--card:#fff;--ink:#231f20;--mut:#656263;--line:#dddcdc;--zone:#fff3e6;--blue:#f68712;--link:#b35a00;--err:#c4122f;--ok:#0b7a4b}
+@media (prefers-color-scheme:dark){:root{--bg:#151314;--card:#1f1c1d;--ink:#f2f0f0;--mut:#a8a5a6;--line:#3a3637;--zone:#2a1d10;--blue:#f68712;--link:#ffa94d;--err:#ff6b81;--ok:#4fd39a}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 h1,h2{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.15}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.top{background:#1240e0;color:#fff;padding:18px 16px 14px;position:sticky;top:0;z-index:5}
-.top h1{font-size:20px}
-.top .sub{font-size:13px;opacity:.85;margin-top:2px}
-.prog{height:6px;background:rgba(255,255,255,.25);border-radius:9px;margin-top:12px;overflow:hidden}
-.prog i{display:block;height:100%;width:0;background:#fff;border-radius:9px;transition:width .3s}
+.top{background:#fff;color:#231f20;padding:12px 16px 0;position:sticky;top:0;z-index:5;border-bottom:1px solid #e6e4e4;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.top .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.top img{height:46px;width:auto;flex:none}
+.top .tt{border-left:2px solid #f68712;padding-left:12px}
+.top h1{font-size:17px;color:#231f20}
+.top .sub{font-size:12px;color:#656263;margin-top:1px}
+.prog{height:5px;background:#eeeded;margin:12px -16px 0;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:#f68712;transition:width .3s}
 .wrap{max-width:640px;margin:0 auto;padding:16px 14px 120px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px}
 .card h2{font-size:22px}
@@ -42,14 +47,14 @@ input[type=text],input[type=date],input[type=search]{width:100%;min-height:50px;
 .res{margin-top:8px;border:1px solid var(--line);border-radius:12px;max-height:300px;overflow:auto;background:var(--bg)}
 .res button{display:block;width:100%;text-align:left;padding:13px 14px;border:0;border-bottom:1px solid var(--line);background:none;cursor:pointer;font-size:15px}
 .res button:last-child{border-bottom:0}
-.res .none{color:var(--blue);font-weight:600}
+.res .none{color:var(--link);font-weight:600}
 .sel{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 14px;border:1.5px solid var(--blue);background:var(--zone);border-radius:12px;font-weight:600}
-.link{background:none;border:0;color:var(--blue);font-weight:600;padding:8px 4px;cursor:pointer;font-size:14px}
+.link{background:none;border:0;color:var(--link);font-weight:600;padding:8px 4px;cursor:pointer;font-size:14px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
 .bar .in{max-width:640px;margin:0 auto;display:flex;gap:10px}
 .btn{flex:1;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;font-size:16px}
-.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff;flex:2}
+.btn.pri{background:#f68712;border-color:#f68712;color:#231f20;font-weight:700;flex:2}
 .btn:disabled{opacity:.5}
 dl{display:grid;grid-template-columns:1fr;gap:2px;margin:14px 0 0}
 dt{color:var(--mut);font-size:13px;margin-top:10px}
@@ -63,8 +68,10 @@ dd{margin:0;font-weight:500}
 </head>
 <body>
 <header class="top">
-  <h1>Controle Manutenção Informática</h1>
-  <div class="sub">Manutenção preventiva e corretiva · equipamentos HBS</div>
+  <div class="in">
+    <img src="logo.png" alt="ITS Sistemas">
+    <div class="tt"><h1>Controle de Manutenção</h1><div class="sub">Preventiva e corretiva · HBS</div></div>
+  </div>
   <div class="prog"><i id="prog"></i></div>
 </header>
 <main class="wrap"><form class="card" id="form" novalidate></form></main>
