@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controle Manutenção Informática</title>
+<meta name="theme-color" content="#1240e0">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#0d1020;--mut:#5a6178;--line:#d9deec;--zone:#eef2ff;--blue:#1240e0;--err:#c4122f;--ok:#0b7a4b}
+@media (prefers-color-scheme:dark){:root{--bg:#0a0d18;--card:#121728;--ink:#e8ebf7;--mut:#9aa2bd;--line:#262d45;--zone:#161d38;--blue:#5b80ff;--err:#ff6b81;--ok:#4fd39a}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.15}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.top{background:#1240e0;color:#fff;padding:18px 16px 14px;position:sticky;top:0;z-index:5}
+.top h1{font-size:20px}
+.top .sub{font-size:13px;opacity:.85;margin-top:2px}
+.prog{height:6px;background:rgba(255,255,255,.25);border-radius:9px;margin-top:12px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:#fff;border-radius:9px;transition:width .3s}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px 120px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px}
+.card h2{font-size:22px}
+.step{font-size:13px;color:var(--mut);margin-bottom:4px}
+.note{background:var(--zone);border-left:4px solid var(--blue);padding:10px 12px;border-radius:8px;margin-top:12px;font-size:14px}
+.q{margin-top:22px}
+.lab{display:block;font-weight:600;margin-bottom:6px}
+.req{color:var(--err)}
+.help{color:var(--mut);font-size:14px;margin:-2px 0 8px}
+input[type=text],input[type=date],input[type=search]{width:100%;min-height:50px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:center;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;user-select:none}
+.opt input{width:22px;height:22px;margin:0;accent-color:var(--blue);flex:none}
+.opt:has(input:checked){border-color:var(--blue);background:var(--zone);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips .opt{padding:12px 16px}
+.err{display:none;color:var(--err);font-size:14px;margin-top:6px}
+.q.bad .err{display:block}
+.q.bad input[type=text],.q.bad input[type=search]{border-color:var(--err)}
+.upper{text-transform:uppercase}
+.res{margin-top:8px;border:1px solid var(--line);border-radius:12px;max-height:300px;overflow:auto;background:var(--bg)}
+.res button{display:block;width:100%;text-align:left;padding:13px 14px;border:0;border-bottom:1px solid var(--line);background:none;cursor:pointer;font-size:15px}
+.res button:last-child{border-bottom:0}
+.res .none{color:var(--blue);font-weight:600}
+.sel{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 14px;border:1.5px solid var(--blue);background:var(--zone);border-radius:12px;font-weight:600}
+.link{background:none;border:0;color:var(--blue);font-weight:600;padding:8px 4px;cursor:pointer;font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+.bar .in{max-width:640px;margin:0 auto;display:flex;gap:10px}
+.btn{flex:1;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;font-size:16px}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff;flex:2}
+.btn:disabled{opacity:.5}
+dl{display:grid;grid-template-columns:1fr;gap:2px;margin:14px 0 0}
+dt{color:var(--mut);font-size:13px;margin-top:10px}
+dd{margin:0;font-weight:500}
+.okbox{text-align:center;padding:30px 10px}
+.okbox .big{width:72px;height:72px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:40px;margin:0 auto 14px}
+.msg{color:var(--err);font-size:14px;margin-top:12px}
+.load{color:var(--mut);font-size:14px;margin-top:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Controle Manutenção Informática</h1>
+  <div class="sub">Manutenção preventiva e corretiva · equipamentos HBS</div>
+  <div class="prog"><i id="prog"></i></div>
+</header>
+<main class="wrap"><form class="card" id="form" novalidate></form></main>
+<nav class="bar"><div class="in">
+  <button type="button" class="btn" id="back">Voltar</button>
+  <button type="button" class="btn pri" id="next">Avançar</button>
+</div></nav>
+
+<script>
+(function(){
+var TEC='Nome do técnico';
+var SETORES=["Agência Transfusional", "Almoxarifado", "Ambulatório", "Arquivo Médico", "Assistente Social", "Auditoria", "Centro Cirúrgico", "CME", "Comunicação", "Contabilidade", "Contratos", "COREME", "Custos", "Departamento Pessoal", "DRG", "Endoscopia / Colonoscopia", "Farmácia", "Faturamento", "Fisioterapia", "GAS", "Gestão com Pessoas", "HBS Unidade II", "Imagem", "Informática", "Laboratório", "Lanchonete", "Lavanderia", "Licitações", "Limpeza e Higienização", "Manutenção", "Nefrologia", "NIR", "Núcleo de Gestão Estratégica", "Nutrição", "Odontologia", "Prestação de contas", "Psicologia", "Recepção Ambulatorial", "Recepção de Internação", "RHC - Registro hospitalar de câncer", "SCIH", "Serviço de Hotelaria Hospitalar", "Serviço de Nutrição e Dietética", "SESMT", "Superintendência", "Telefonia", "Tesouraria", "UPA", "UTI 3º ANDAR", "UTI 4º ANDAR", "UTI 5º ANDAR", "Vitaplan", "4° andar Ala A", "4° andar Ala B", "4° andar Ala C", "5° andar Ala A", "5° andar Ala B"];
+var S={
+ os:{t:'Ordem de Serviço',qs:[
+  {id:TEC,type:'chips',req:1,opts:['Braulio','Mateus'],help:'Fica lembrado neste celular para os próximos registros.'},
+  {id:'Número da Ordem de serviço',type:'text',num:1,help:'Número da OS da preventiva do setor ou da corretiva do equipamento.'},
+  {id:'Data da Execução',type:'date',req:1}],next:function(){return 'pat'}},
+ pat:{t:'Patrimônio',qs:[
+  {id:'Tipo do Patrimônio',type:'chips',opts:['PROHOSP','UPA','BSBS','Hospital Bom Samaritano','Outro']},
+  {id:'Patrimônio',type:'text',num:1}],next:function(){return 'eq'}},
+ eq:{t:'Computador',note:'Informe o setor onde o computador está e o nome que aparece hoje no Windows.',qs:[
+  {id:'Setor',type:'pick',req:1,opts:SETORES,ph:'Digite: farm, uti, recep…'},
+  {id:'Nome do computador',type:'text',req:1,upper:1,help:'Nome atual, como aparece no Windows (ex.: WKSFAR01).'},
+  {id:'Nome condiz com o local?',type:'chips',req:1,opts:['Sim','Não'],help:'Marque Não se o nome não segue o padrão ou não corresponde ao setor.'}],
+  next:function(a){return a['Nome condiz com o local?']==='Não'?'renomear':'man'}},
+ renomear:{t:'Novo nome padronizado',note:'Padrão: WKS (Workstation), NB (Notebook) ou SRV (Servidor) + sigla do setor SGQ + número.',qs:[
+  {id:'Novo nome padronizado',type:'text',req:1,upper:1,help:'Ex.: WKSFAR03. Este é o nome que o computador passa a ter.'}],next:function(){return 'man'}},
+ man:{t:'Tipo de manutenção',qs:[
+  {id:'Tipo de Manutenção',type:'radio',req:1,opts:['Programada','Eventual','Upgrade']}],
+  next:function(a){return {Programada:'chk',Eventual:'def',Upgrade:'up'}[a['Tipo de Manutenção']]}},
+ def:{t:'Existência de defeito',qs:[
+  {id:'Apresentava Defeito?',type:'chips',req:1,opts:['Sim','Não']}],next:function(a){return a['Apresentava Defeito?']==='Sim'?'qual':'chk'}},
+ qual:{t:'Qual defeito?',qs:[
+  {id:'Apresentava qual Defeito?',type:'radio',req:1,opts:['Travamento','Lentidão','Não ligando','Avaria Física (Molhado / Quebrado / Amassado)','Outros']}],next:function(){return 'chk'}},
+ chk:{t:'Checklist da manutenção',qs:[
+  {id:'Checklist Preventiva Física',type:'check',req:1,opts:['Jateamento Ar (Limpeza de Poeira)','Limpeza Interna com Pincel','Limpeza de Contatos de Pente(s) de Memória','Limpeza de Contatos de placas Off-Board (se aplicável)','Troca da Pasta Térmica do Processador','Limpeza do Cooler do Processador (limpeza do dissipador com Pincel)','Organização do Cabeamento interno com abraçadeiras plásticas','Conferência de existência de todos os parafusos fixantes','Conferência de botões de liga/desliga e Reset','Conferência de Leds de Power e HDD','Conferência de Drivers (Drivers Faltantes)','NENHUM']},
+  {id:'Checklist Preventiva Lógica',type:'check',req:1,opts:['Windows + R -> MRT','Windows + R %TMP% (delete)','CTRL+SHIFT+ESC (Inicializar) Desabilitar Programas','CMD sfc /scannow','CMD Winget Upgrade -> winget upgrade --all','Restauração do Sistema Operacional','Formatação Completa (Reinstalação do Sistema Operacional)','NENHUM']}],next:function(){return 'need'}},
+ need:{t:'Necessidade de peça',qs:[
+  {id:'Houve Necessidade de Instalação de Algum item ou peça?',type:'chips',req:1,opts:['Sim','Não']}],
+  next:function(a){return a['Houve Necessidade de Instalação de Algum item ou peça?']==='Sim'?'up':null}},
+ up:{t:'Upgrade · itens instalados',qs:[
+  {id:'Instalação de Item',type:'check',req:1,opts:['Fonte ATX REAL','Gabinete (Substituído por avaria)','HD secundário','Impressora (REDE)','Impressora (Local)','Memória RAM (Nova)','Memória RAM (adicionada)','Memória RAM (substituída por avaria)','Placa Mãe (Nova)','Processador (Novo)','Processador (Substituído por Avaria)','SSD (NOVO)','Placa de Vídeo (Nova)','Placa de vídeo (Substituída por Avaria)']}],next:function(){return null}}
+};
+var ORDER=[];for(var k in S)S[k].qs.forEach(function(q){ORDER.push(q.id)});
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function br(s){return /^\d{4}-\d{2}-\d{2}$/.test(s||'')?s.split('-').reverse().join('/'):(s||'—')}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+var A,path,mode,qPick='';
+function reset(){A={};A[TEC]=store('tecnico')||'';A['Data da Execução']=today();path=['os'];mode='form';qPick=''}
+reset();
+var form=document.getElementById('form'),bBack=document.getElementById('back'),bNext=document.getElementById('next'),prog=document.getElementById('prog');
+
+function field(q){
+  var v=A[q.id],r=q.req?' <span class="req">*</span>':'',h=q.help?'<p class="help">'+esc(q.help)+'</p>':'',inner='';
+  if(q.type==='text')inner='<input type="text" id="f-'+ORDER.indexOf(q.id)+'" value="'+esc(v||'')+'"'+(q.num?' inputmode="numeric"':'')+(q.upper?' class="upper" autocapitalize="characters"':'')+' autocomplete="off">';
+  else if(q.type==='date')inner='<input type="date" id="f-'+ORDER.indexOf(q.id)+'" value="'+esc(v||'')+'">';
+  else if(q.type==='pick')inner=pickHtml(q);
+  else{
+    var t=q.type==='check'?'checkbox':'radio',cls=q.type==='chips'?'opts chips':'opts';
+    inner=(q.type==='check'?'<div class="row"><span class="help" style="margin:0">Marque o que foi feito</span><button type="button" class="link" data-all="'+esc(q.id)+'">Marcar todos</button></div>':'')+
+     '<div class="'+cls+'">'+q.opts.map(function(o){var on=t==='radio'?v===o:(v||[]).indexOf(o)>=0;
+      return '<label class="opt"><input type="'+t+'" name="'+esc(q.id)+'" value="'+esc(o)+'"'+(on?' checked':'')+'><span>'+esc(o)+'</span></label>'}).join('')+'</div>';
+  }
+  return '<div class="q" data-q="'+esc(q.id)+'"><span class="lab">'+esc(q.id)+r+'</span>'+h+inner+'<div class="err">'+(q.type==='pick'?'Escolha uma opção da lista.':'Preencha este campo.')+'</div></div>';
+}
+function pickHtml(q){
+  var v=A[q.id];
+  if(v)return '<div class="sel"><span>'+esc(v)+'</span><button type="button" class="link" data-trocar="'+esc(q.id)+'">Trocar</button></div>';
+  return '<input type="search" data-pick="'+esc(q.id)+'" placeholder="'+esc(q.ph||'Digite para buscar')+'" value="'+esc(qPick)+'" autocomplete="off"><div class="res">'+results(q)+'</div>';
+}
+function results(q){
+  var t=qPick.trim().toLowerCase(),list=q.opts.filter(function(e){return !t||e.toLowerCase().indexOf(t)>=0});
+  return list.length?list.map(function(e){return '<button type="button" data-val="'+esc(e)+'" data-for="'+esc(q.id)+'">'+esc(e)+'</button>'}).join(''):'<button type="button" disabled>Nada encontrado</button>';
+}
+function qById(id){var r=null;for(var k in S)S[k].qs.forEach(function(q){if(q.id===id)r=q});return r}
+function read(sec){
+  S[sec].qs.forEach(function(q){
+    if(q.type==='pick')return;
+    if(q.type==='check')A[q.id]=[].slice.call(form.querySelectorAll('input[name="'+CSS.escape(q.id)+'"]:checked')).map(function(i){return i.value});
+    else if(q.type==='radio'||q.type==='chips'){var c=form.querySelector('input[name="'+CSS.escape(q.id)+'"]:checked');A[q.id]=c?c.value:''}
+    else{var x=document.getElementById('f-'+ORDER.indexOf(q.id)).value.trim();A[q.id]=q.upper?x.toUpperCase():x}
+  });
+}
+function valid(sec){
+  var ok=true,first=null;
+  S[sec].qs.forEach(function(q){
+    var v=A[q.id],bad=q.req&&(!v||(Array.isArray(v)&&!v.length));if(q.type==='pick'&&v&&q.opts.indexOf(v)<0)bad=true;
+    form.querySelector('[data-q="'+CSS.escape(q.id)+'"]').classList.toggle('bad',!!bad);
+    if(bad){ok=false;first=first||q.id}
+  });
+  if(first)form.querySelector('[data-q="'+CSS.escape(first)+'"]').scrollIntoView({block:'center',behavior:'smooth'});
+  return ok;
+}
+function answered(){
+  var seen={};path.forEach(function(k){S[k].qs.forEach(function(q){seen[q.id]=1})});
+  var o={};ORDER.forEach(function(id){if(seen[id])o[id]=A[id]==null?'':A[id]});return o;
+}
+function render(){
+  var k=path[path.length-1];
+  prog.style.width=(mode==='done'?100:mode==='review'?92:Math.min(85,path.length*12))+'%';
+  bBack.disabled=path.length<2&&mode==='form';
+  document.querySelector('.bar').style.display=mode==='done'?'none':'';
+  if(mode==='review'){
+    var o=answered();bNext.textContent='Enviar registro';
+    form.innerHTML='<div class="step">Última etapa</div><h2>Confira antes de enviar</h2><dl>'+Object.keys(o).map(function(id){
+      var v=o[id];v=id==='Data da Execução'?br(v):Array.isArray(v)?v.join(' · '):v;return '<dt>'+esc(id)+'</dt><dd>'+esc(v||'—')+'</dd>'}).join('')+'</dl><p class="msg" id="msg"></p>';
+    return;
+  }
+  if(mode==='done'){
+    form.innerHTML='<div class="okbox"><div class="big">✓</div><h2>Registro enviado</h2><p>A manutenção foi gravada na planilha.</p><button type="button" class="btn pri" id="novo" style="width:100%;margin-top:10px">Novo registro</button></div>';
+    document.getElementById('novo').onclick=function(){reset();render();scrollTo(0,0)};
+    return;
+  }
+  bNext.textContent='Avançar';
+  var s=S[k];
+  form.innerHTML='<div class="step">Etapa '+path.length+'</div><h2>'+esc(s.t)+'</h2>'+(s.note?'<div class="note">'+esc(s.note)+'</div>':'')+s.qs.map(field).join('');
+}
+form.addEventListener('input',function(e){
+  var t=e.target;if(t.dataset&&t.dataset.pick){qPick=t.value;t.nextElementSibling.innerHTML=results(qById(t.dataset.pick))}
+});
+form.addEventListener('change',function(e){
+  var t=e.target;if(t.type!=='checkbox')return;
+  var all=form.querySelectorAll('input[name="'+CSS.escape(t.name)+'"]');
+  if(t.value==='NENHUM'&&t.checked)all.forEach(function(i){if(i!==t)i.checked=false});
+  else if(t.checked)all.forEach(function(i){if(i.value==='NENHUM')i.checked=false});
+});
+form.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.val){read(path[path.length-1]);A[b.dataset.for]=b.dataset.val;qPick='';render();return}
+  if(b.dataset.trocar){read(path[path.length-1]);A[b.dataset.trocar]='';qPick='';render();var s=form.querySelector('[data-pick]');if(s)s.focus();return}
+  if(b.dataset.all){var all=[].slice.call(form.querySelectorAll('input[name="'+CSS.escape(b.dataset.all)+'"]'));
+    var allOn=all.filter(function(i){return i.value!=='NENHUM'}).every(function(i){return i.checked});
+    all.forEach(function(i){i.checked=i.value==='NENHUM'?false:!allOn});b.textContent=allOn?'Marcar todos':'Desmarcar todos'}
+});
+form.addEventListener('submit',function(e){e.preventDefault();bNext.click()});
+bBack.onclick=function(){
+  if(mode==='review'){mode='form';render();return}
+  read(path[path.length-1]);path.pop();render();scrollTo(0,0);
+};
+bNext.onclick=function(){
+  if(mode==='review')return enviar();
+  var k=path[path.length-1];read(k);if(!valid(k))return;
+  if(k==='os'&&A[TEC])store('tecnico',A[TEC]);
+  var n=S[k].next(A);if(n)path.push(n);else mode='review';
+  render();scrollTo(0,0);
+};
+var API='https://script.google.com/macros/s/AKfycbzvFC0lqccAd7dNy5MqCHTQGWKjtSaLBWAcC9eD2ZsWdLYPqKsCZE4egVJ8hAIuyooS/exec';
+function enviar(){
+  var m=document.getElementById('msg');bNext.disabled=true;bNext.textContent='Enviando…';m.textContent='';
+  fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(answered())})
+   .then(function(r){return r.text()})
+   .then(function(t){if(t.indexOf('ok')!==0)throw new Error(t.slice(0,120)||'resposta vazia');bNext.disabled=false;mode='done';render();scrollTo(0,0)})
+   .catch(function(err){bNext.disabled=false;bNext.textContent='Tentar de novo';m.textContent='Não foi possível enviar ('+(err&&err.message||'sem conexão')+'). Verifique a internet e tente de novo.'});
+}
+render();
+})();
+</script>
+</body>
+</html>
