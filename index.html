@@ -63,6 +63,7 @@ dd{margin:0;font-weight:500}
 .okbox .big{width:72px;height:72px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:40px;margin:0 auto 14px}
 .msg{color:var(--err);font-size:14px;margin-top:12px}
 .load{color:var(--mut);font-size:14px;margin-top:8px}
+.draft{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--zone);border:1px solid var(--blue);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -74,7 +75,7 @@ dd{margin:0;font-weight:500}
   </div>
   <div class="prog"><i id="prog"></i></div>
 </header>
-<main class="wrap"><form class="card" id="form" novalidate></form></main>
+<main class="wrap"><div id="draft"></div><form class="card" id="form" novalidate></form></main>
 <nav class="bar"><div class="in">
   <button type="button" class="btn" id="back">Voltar</button>
   <button type="button" class="btn pri" id="next">Avançar</button>
@@ -123,8 +124,28 @@ function br(s){return /^\d{4}-\d{2}-\d{2}$/.test(s||'')?s.split('-').reverse().j
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 
 var A,path,mode,qPick='';
-function reset(){A={};A[TEC]=store('tecnico')||'';A['Data da Execução']=today();path=['os'];mode='form';qPick=''}
-reset();
+function reset(){A={};A[TEC]=store('tecnico')||'';A['Data da Execução']=today();path=['os'];mode='form';qPick='';try{localStorage.removeItem('rascunho')}catch(e){}}
+function saveDraft(){
+  if(mode==='done')return;
+  if(mode==='form'){try{read(path[path.length-1])}catch(e){}}
+  store('rascunho',JSON.stringify({A:A,path:path,mode:mode,t:Date.now()}));
+}
+function loadDraft(){
+  try{var d=JSON.parse(store('rascunho')||'null');
+    if(!d||!d.path||!d.path.length||Date.now()-d.t>7*864e5)return null;
+    for(var i=0;i<d.path.length;i++)if(!S[d.path[i]])return null;
+    return d}catch(e){return null}
+}
+function showDraftNote(d){
+  var el=document.getElementById('draft');
+  if(!d){el.innerHTML='';return}
+  var h=new Date(d.t),hh=String(h.getHours()).padStart(2,'0')+':'+String(h.getMinutes()).padStart(2,'0');
+  var dia=h.toDateString()===new Date().toDateString()?'hoje':h.getDate()+'/'+(h.getMonth()+1);
+  el.innerHTML='<div class="draft"><span>Registro em andamento recuperado (salvo '+dia+' às '+hh+').</span><button type="button" class="link" id="descartar">Descartar e começar de novo</button></div>';
+  document.getElementById('descartar').onclick=function(){reset();showDraftNote(null);render();scrollTo(0,0)};
+}
+var D=loadDraft();
+if(D){A=D.A||{};path=D.path;mode=D.mode==='review'?'review':'form';qPick=''}else reset();
 var form=document.getElementById('form'),bBack=document.getElementById('back'),bNext=document.getElementById('next'),prog=document.getElementById('prog');
 
 function field(q){
@@ -181,19 +202,22 @@ function render(){
     var o=answered();bNext.textContent='Enviar registro';
     form.innerHTML='<div class="step">Última etapa</div><h2>Confira antes de enviar</h2><dl>'+Object.keys(o).map(function(id){
       var v=o[id];v=id==='Data da Execução'?br(v):Array.isArray(v)?v.join(' · '):v;return '<dt>'+esc(id)+'</dt><dd>'+esc(v||'—')+'</dd>'}).join('')+'</dl><p class="msg" id="msg"></p>';
-    return;
+    saveDraft();return;
   }
   if(mode==='done'){
     form.innerHTML='<div class="okbox"><div class="big">✓</div><h2>Registro enviado</h2><p>A manutenção foi gravada na planilha.</p><button type="button" class="btn pri" id="novo" style="width:100%;margin-top:10px">Novo registro</button></div>';
     document.getElementById('novo').onclick=function(){reset();render();scrollTo(0,0)};
+    showDraftNote(null);
     return;
   }
   bNext.textContent='Avançar';
   var s=S[k];
   form.innerHTML='<div class="step">Etapa '+path.length+'</div><h2>'+esc(s.t)+'</h2>'+(s.note?'<div class="note">'+esc(s.note)+'</div>':'')+s.qs.map(field).join('');
+  saveDraft();
 }
 form.addEventListener('input',function(e){
-  var t=e.target;if(t.dataset&&t.dataset.pick){qPick=t.value;t.nextElementSibling.innerHTML=results(qById(t.dataset.pick))}
+  var t=e.target;if(t.dataset&&t.dataset.pick){qPick=t.value;t.nextElementSibling.innerHTML=results(qById(t.dataset.pick));return}
+  saveDraft();
 });
 form.addEventListener('change',function(e){
   var t=e.target;if(t.type!=='checkbox')return;
@@ -201,13 +225,15 @@ form.addEventListener('change',function(e){
   if(t.value==='NENHUM'&&t.checked)all.forEach(function(i){if(i!==t)i.checked=false});
   else if(t.checked)all.forEach(function(i){if(i.value==='NENHUM')i.checked=false});
 });
+form.addEventListener('change',function(){saveDraft()});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')saveDraft()});
 form.addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;
   if(b.dataset.val){read(path[path.length-1]);A[b.dataset.for]=b.dataset.val;qPick='';render();return}
   if(b.dataset.trocar){read(path[path.length-1]);A[b.dataset.trocar]='';qPick='';render();var s=form.querySelector('[data-pick]');if(s)s.focus();return}
   if(b.dataset.all){var all=[].slice.call(form.querySelectorAll('input[name="'+CSS.escape(b.dataset.all)+'"]'));
     var allOn=all.filter(function(i){return i.value!=='NENHUM'}).every(function(i){return i.checked});
-    all.forEach(function(i){i.checked=i.value==='NENHUM'?false:!allOn});b.textContent=allOn?'Marcar todos':'Desmarcar todos'}
+    all.forEach(function(i){i.checked=i.value==='NENHUM'?false:!allOn});b.textContent=allOn?'Marcar todos':'Desmarcar todos';saveDraft()}
 });
 form.addEventListener('submit',function(e){e.preventDefault();bNext.click()});
 bBack.onclick=function(){
@@ -226,10 +252,11 @@ function enviar(){
   var m=document.getElementById('msg');bNext.disabled=true;bNext.textContent='Enviando…';m.textContent='';
   fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(answered())})
    .then(function(r){return r.text()})
-   .then(function(t){if(t.indexOf('ok')!==0)throw new Error(t.slice(0,120)||'resposta vazia');bNext.disabled=false;mode='done';render();scrollTo(0,0)})
+   .then(function(t){if(t.indexOf('ok')!==0)throw new Error(t.slice(0,120)||'resposta vazia');bNext.disabled=false;try{localStorage.removeItem('rascunho')}catch(e){}mode='done';render();scrollTo(0,0)})
    .catch(function(err){bNext.disabled=false;bNext.textContent='Tentar de novo';m.textContent='Não foi possível enviar ('+(err&&err.message||'sem conexão')+'). Verifique a internet e tente de novo.'});
 }
 render();
+if(D&&(D.path.length>1||D.mode==='review'))showDraftNote(D);
 })();
 </script>
 </body>
