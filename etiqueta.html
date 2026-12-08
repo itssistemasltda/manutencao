@@ -28,14 +28,14 @@ input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radi
 .msg{color:#b3261e;font-size:14px}
 /* etiqueta: tudo em mm */
 .lbl{width:var(--w);height:var(--h);background:#fff;color:#231f20;border:.3mm solid #231f20;border-radius:2mm;display:flex;gap:2.2mm;padding:2mm;overflow:hidden;font-family:Inter,Arial,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.15)}
-.lbl .qr{width:calc(var(--h)*.64);flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.lbl .qr{width:calc(var(--h)*.82);flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .lbl .qr svg{width:100%;height:auto;display:block}
 .lbl .qr small{font-size:calc(var(--h)*.045);line-height:1.1;text-align:center;margin-top:.6mm;color:#656263}
 .lbl .tx{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
 .lbl .lg{height:calc(var(--h)*.14);width:auto;align-self:flex-start}
 .lbl .nm{font-weight:800;font-size:calc(var(--h)*.12);line-height:1.05;white-space:nowrap;letter-spacing:-.01em;border-bottom:.5mm solid #f68712;padding-bottom:.6mm}
 .lbl .st{font-size:calc(var(--h)*.068);color:#656263;line-height:1.15}
-.lbl .dt{font-size:calc(var(--h)*.058);line-height:1.35;white-space:nowrap}
+.lbl .dt{font-size:calc(var(--h)*.058);line-height:1.25;color:#231f20}
 .lbl .dt b{font-weight:700}
 @media print{
   body{background:#fff}
@@ -48,14 +48,10 @@ input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radi
 <style id="page"></style>
 </head>
 <body>
-<header class="top"><div class="in"><img src="logo.png" alt="ITS Sistemas"><span>Etiqueta de manutenção preventiva</span></div></header>
+<header class="top"><div class="in"><img src="logo.png" alt="ITS Sistemas"><span>Etiqueta do equipamento</span></div></header>
 <main>
   <div class="form">
     <div><label for="pc">Nome do computador</label><input id="pc" autocapitalize="characters" autocomplete="off" placeholder="Ex.: WKSFAR03" style="text-transform:uppercase"></div>
-    <div class="grid">
-      <div><label for="dprev">Data desta preventiva</label><input id="dprev" type="date"></div>
-      <div><label for="dprox">Próxima preventiva</label><input id="dprox" type="date"><p class="help">Vazio = linha para escrever à mão.</p></div>
-    </div>
     <div><label for="setor">Setor</label><input id="setor" autocomplete="off"></div>
     <div class="grid">
       <div><label for="tam">Tamanho da etiqueta</label><select id="tam"><option value="60x40">60 × 40 mm</option><option value="50x30">50 × 30 mm</option><option value="100x50">100 × 50 mm</option><option value="70x50">70 × 50 mm</option></select></div>
@@ -78,7 +74,6 @@ function br(s){return /^\d{4}-\d{2}-\d{2}$/.test(s||'')?s.split('-').reverse().j
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 $('pc').value=(q.get('pc')||'').toUpperCase();
-$('dprev').value=q.get('d')||today();
 $('setor').value=q.get('s')||'';
 $('tam').value=store('etq_tam')||'60x40';
 function qrSvg(text){var qr=qrcode(0,'M');qr.addData(text);qr.make();return qr.createSvgTag({cellSize:4,margin:0,scalable:true})}
@@ -87,10 +82,10 @@ function draw(){
   store('etq_tam',$('tam').value);
   $('page').textContent='@page{size:'+w+'mm '+h+'mm;margin:0}';
   if(!pc){$('sheet').innerHTML='<p class="help">Digite o nome do computador.</p>';return}
-  var lbl='<div class="lbl" style="--w:'+w+'mm;--h:'+h+'mm"><div class="qr">'+qrSvg(BASE+encodeURIComponent(pc))+'<small>Escaneie para<br>ver o histórico</small></div><div class="tx">'+
+  var lbl='<div class="lbl" style="--w:'+w+'mm;--h:'+h+'mm"><div class="qr">'+qrSvg(BASE+encodeURIComponent(pc))+'</div><div class="tx">'+
     '<img class="lg" src="logo.png" alt="ITS">'+
     '<div><div class="nm">'+esc(pc)+'</div><div class="st">'+esc($('setor').value)+'</div></div>'+
-    '<div class="dt">Preventiva <b>'+(br($('dprev').value)||'___/___/_____')+'</b><br>Próxima <b>'+(br($('dprox').value)||'___/___/_____')+'</b></div></div></div>';
+    '<div class="dt"><b>Escaneie</b> para ver a última e a próxima manutenção</div></div></div>';
   $('sheet').innerHTML=new Array(n+1).join(lbl);
   [].forEach.call(document.querySelectorAll('.lbl .nm'),function(el){
     var f=parseFloat(getComputedStyle(el).fontSize),i=0;
@@ -104,12 +99,10 @@ function buscar(){
    .then(function(r){return r.text()}).then(function(t){
      var d=JSON.parse(t);$('msg').textContent=d.encontrado?'':'Equipamento sem registros ainda.';
      if(d.setor&&!$('setor').value)$('setor').value=d.setor;
-     if(d.proxima&&!$('dprox').value)$('dprox').value=d.proxima.slice(0,10);
-     if(!q.get('d')&&d.ultimaPreventiva)$('dprev').value=d.ultimaPreventiva.slice(0,10);
      draw();
    }).catch(function(){$('msg').textContent='Não foi possível buscar os dados agora.'});
 }
-['pc','dprev','dprox','setor','tam','qtd'].forEach(function(id){$(id).addEventListener('input',draw)});
+['pc','setor','tam','qtd'].forEach(function(id){$(id).addEventListener('input',draw)});
 $('busca').onclick=buscar;
 $('imp').onclick=function(){draw();window.print()};
 draw();
