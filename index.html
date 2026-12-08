@@ -63,6 +63,7 @@ dd{margin:0;font-weight:500}
 .okbox .big{width:72px;height:72px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:40px;margin:0 auto 14px}
 .msg{color:var(--err);font-size:14px;margin-top:12px}
 .load{color:var(--mut);font-size:14px;margin-top:8px}
+.top .sub a{color:#b35a00;font-weight:600}
 .top .sub button{background:none;border:0;padding:0 0 0 4px;color:#b35a00;font:inherit;font-weight:600;cursor:pointer;text-decoration:underline}
 .pin{font-size:28px!important;letter-spacing:.5em;text-align:center}
 .draft{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--zone);border:1px solid var(--blue);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}
@@ -197,7 +198,7 @@ function answered(){
 var SESS=(function(){try{return JSON.parse(store('sessao')||'null')}catch(e){return null}})();
 function drawWho(){
   var w=document.getElementById('who');
-  if(SESS){w.innerHTML='Técnico: <b>'+esc(SESS.nome)+'</b> ·<button type="button" id="sair">Sair</button>';document.getElementById('sair').onclick=sair}
+  if(SESS){w.innerHTML='Técnico: <b>'+esc(SESS.nome)+'</b> · <a href="etiqueta.html">Etiquetas</a> ·<button type="button" id="sair">Sair</button>';document.getElementById('sair').onclick=sair}
   else w.textContent='Preventiva e corretiva · HBS';
 }
 function sair(){SESS=null;try{localStorage.removeItem('sessao')}catch(e){}render()}
@@ -234,7 +235,9 @@ function render(){
     saveDraft();return;
   }
   if(mode==='done'){
-    form.innerHTML='<div class="okbox"><div class="big">✓</div><h2>Registro enviado</h2><p>A manutenção foi gravada na planilha.</p><button type="button" class="btn pri" id="novo" style="width:100%;margin-top:10px">Novo registro</button></div>';
+    var fin=String(A['Novo nome padronizado']||A['Nome do computador']||'').toUpperCase();
+    var etq=A['Tipo de Manutenção']==='Programada'&&fin?'<a class="btn" style="display:flex;align-items:center;justify-content:center;width:100%;margin-top:10px;text-decoration:none;color:var(--ink)" href="etiqueta.html?pc='+encodeURIComponent(fin)+'&d='+encodeURIComponent(A['Data da Execução']||'')+'&s='+encodeURIComponent(A['Setor']||'')+'">Imprimir etiqueta com QR code</a>':'';
+    form.innerHTML='<div class="okbox"><div class="big">✓</div><h2>Registro enviado</h2><p>A manutenção foi gravada na planilha.</p>'+etq+'<button type="button" class="btn pri" id="novo" style="width:100%;margin-top:10px">Novo registro</button></div>';
     document.getElementById('novo').onclick=function(){reset();render();scrollTo(0,0)};
     showDraftNote(null);
     return;

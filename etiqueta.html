@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etiqueta de manutenção · ITS Sistemas</title>
+<link rel="icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f5f5;--card:#fff;--ink:#231f20;--mut:#656263;--line:#dddcdc;--acc:#f68712}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+.top{background:#fff;padding:12px 16px;border-bottom:3px solid var(--acc)}
+.top .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.top img{height:40px}.top span{color:#656263;font-size:13px;border-left:2px solid var(--acc);padding-left:10px}
+main{max-width:640px;margin:0 auto;padding:16px 14px 40px}
+.form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px}
+label{font-weight:600;font-size:14px;display:block;margin-bottom:4px}
+input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.help{color:var(--mut);font-size:13px;margin:4px 0 0}
+.btn{min-height:50px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}
+.btn.pri{background:var(--acc);border-color:var(--acc)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.prev{margin-top:18px}
+.prev h2{font-size:15px;margin:0 0 8px;color:var(--mut);font-weight:600}
+.sheet{display:flex;flex-wrap:wrap;gap:10px}
+.msg{color:#b3261e;font-size:14px}
+/* etiqueta: tudo em mm */
+.lbl{width:var(--w);height:var(--h);background:#fff;color:#231f20;border:.3mm solid #231f20;border-radius:2mm;display:flex;gap:2.2mm;padding:2mm;overflow:hidden;font-family:Inter,Arial,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.lbl .qr{width:calc(var(--h)*.64);flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.lbl .qr svg{width:100%;height:auto;display:block}
+.lbl .qr small{font-size:calc(var(--h)*.045);line-height:1.1;text-align:center;margin-top:.6mm;color:#656263}
+.lbl .tx{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.lbl .lg{height:calc(var(--h)*.14);width:auto;align-self:flex-start}
+.lbl .nm{font-weight:800;font-size:calc(var(--h)*.12);line-height:1.05;white-space:nowrap;letter-spacing:-.01em;border-bottom:.5mm solid #f68712;padding-bottom:.6mm}
+.lbl .st{font-size:calc(var(--h)*.068);color:#656263;line-height:1.15}
+.lbl .dt{font-size:calc(var(--h)*.058);line-height:1.35;white-space:nowrap}
+.lbl .dt b{font-weight:700}
+@media print{
+  body{background:#fff}
+  .top,.form,.prev h2,.noprint{display:none!important}
+  main{padding:0;margin:0;max-width:none}
+  .prev{margin:0}.sheet{display:block}
+  .lbl{border:0;border-radius:0;box-shadow:none;page-break-after:always;break-after:page}
+}
+</style>
+<style id="page"></style>
+</head>
+<body>
+<header class="top"><div class="in"><img src="logo.png" alt="ITS Sistemas"><span>Etiqueta de manutenção preventiva</span></div></header>
+<main>
+  <div class="form">
+    <div><label for="pc">Nome do computador</label><input id="pc" autocapitalize="characters" autocomplete="off" placeholder="Ex.: WKSFAR03" style="text-transform:uppercase"></div>
+    <div class="grid">
+      <div><label for="dprev">Data desta preventiva</label><input id="dprev" type="date"></div>
+      <div><label for="dprox">Próxima preventiva</label><input id="dprox" type="date"><p class="help">Vazio = linha para escrever à mão.</p></div>
+    </div>
+    <div><label for="setor">Setor</label><input id="setor" autocomplete="off"></div>
+    <div class="grid">
+      <div><label for="tam">Tamanho da etiqueta</label><select id="tam"><option value="60x40">60 × 40 mm</option><option value="50x30">50 × 30 mm</option><option value="100x50">100 × 50 mm</option><option value="70x50">70 × 50 mm</option></select></div>
+      <div><label for="qtd">Cópias</label><input id="qtd" type="number" min="1" max="20" value="1" inputmode="numeric"></div>
+    </div>
+    <p class="msg" id="msg"></p>
+    <div class="row"><button class="btn pri" id="imp">Imprimir</button><button class="btn" id="busca">Buscar dados do equipamento</button></div>
+  </div>
+  <div class="prev"><h2>Pré-visualização</h2><div class="sheet" id="sheet"></div></div>
+</main>
+<script src="qrcode.js"></script>
+<script>
+(function(){
+var API='https://script.google.com/macros/s/AKfycbzvFC0lqccAd7dNy5MqCHTQGWKjtSaLBWAcC9eD2ZsWdLYPqKsCZE4egVJ8hAIuyooS/exec';
+var BASE=location.origin+location.pathname.replace(/[^\/]*$/,'')+'e.html?pc=';
+var $=function(id){return document.getElementById(id)};
+var q=new URLSearchParams(location.search);
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function br(s){return /^\d{4}-\d{2}-\d{2}$/.test(s||'')?s.split('-').reverse().join('/'):''}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+$('pc').value=(q.get('pc')||'').toUpperCase();
+$('dprev').value=q.get('d')||today();
+$('setor').value=q.get('s')||'';
+$('tam').value=store('etq_tam')||'60x40';
+function qrSvg(text){var qr=qrcode(0,'M');qr.addData(text);qr.make();return qr.createSvgTag({cellSize:4,margin:0,scalable:true})}
+function draw(){
+  var pc=$('pc').value.trim().toUpperCase(),t=$('tam').value.split('x'),w=t[0],h=t[1],n=Math.max(1,Math.min(20,parseInt($('qtd').value,10)||1));
+  store('etq_tam',$('tam').value);
+  $('page').textContent='@page{size:'+w+'mm '+h+'mm;margin:0}';
+  if(!pc){$('sheet').innerHTML='<p class="help">Digite o nome do computador.</p>';return}
+  var lbl='<div class="lbl" style="--w:'+w+'mm;--h:'+h+'mm"><div class="qr">'+qrSvg(BASE+encodeURIComponent(pc))+'<small>Escaneie para<br>ver o histórico</small></div><div class="tx">'+
+    '<img class="lg" src="logo.png" alt="ITS">'+
+    '<div><div class="nm">'+esc(pc)+'</div><div class="st">'+esc($('setor').value)+'</div></div>'+
+    '<div class="dt">Preventiva <b>'+(br($('dprev').value)||'___/___/_____')+'</b><br>Próxima <b>'+(br($('dprox').value)||'___/___/_____')+'</b></div></div></div>';
+  $('sheet').innerHTML=new Array(n+1).join(lbl);
+  [].forEach.call(document.querySelectorAll('.lbl .nm'),function(el){
+    var f=parseFloat(getComputedStyle(el).fontSize),i=0;
+    while(el.scrollWidth>el.clientWidth+1&&i<40){f*=0.95;el.style.fontSize=f+'px';i++}
+  });
+}
+function buscar(){
+  var pc=$('pc').value.trim().toUpperCase();if(!pc)return;
+  $('msg').textContent='Buscando…';
+  fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao:'equip',pc:pc})})
+   .then(function(r){return r.text()}).then(function(t){
+     var d=JSON.parse(t);$('msg').textContent=d.encontrado?'':'Equipamento sem registros ainda.';
+     if(d.setor&&!$('setor').value)$('setor').value=d.setor;
+     if(d.proxima&&!$('dprox').value)$('dprox').value=d.proxima.slice(0,10);
+     if(!q.get('d')&&d.ultimaPreventiva)$('dprev').value=d.ultimaPreventiva.slice(0,10);
+     draw();
+   }).catch(function(){$('msg').textContent='Não foi possível buscar os dados agora.'});
+}
+['pc','dprev','dprox','setor','tam','qtd'].forEach(function(id){$(id).addEventListener('input',draw)});
+$('busca').onclick=buscar;
+$('imp').onclick=function(){draw();window.print()};
+draw();
+if($('pc').value)buscar();
+})();
+</script>
+</body>
+</html>
