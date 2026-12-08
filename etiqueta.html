@@ -39,7 +39,7 @@ input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radi
 .lbl .qr svg{width:100%;height:100%;display:block}
 .lbl .tx{flex:1;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;min-width:0;overflow:hidden}
 .lbl .lg{height:calc(var(--h)*.24);width:auto;max-width:100%;align-self:flex-start;object-fit:contain}
-.lbl .nm{font-weight:900;font-size:calc(var(--h)*.12*var(--k));line-height:1.05;white-space:nowrap;letter-spacing:-.01em;border-bottom:.6mm solid #f68712;padding-bottom:.5mm;color:#000}
+.lbl .nm{font-weight:900;font-size:calc(var(--h)*.12*var(--k));line-height:1.05;white-space:nowrap;letter-spacing:-.01em;border-bottom:.6mm solid #000;padding-bottom:.5mm;color:#000}
 .lbl .st{font-size:calc(var(--h)*.075*var(--k));line-height:1.12;font-weight:800;color:#000;margin-top:.5mm;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .lbl .idt{font-size:calc(var(--h)*.08*var(--k));font-weight:900;color:#000;margin-top:.4mm;white-space:nowrap}
 .lbl .dt{font-size:calc(var(--h)*.065*var(--k));line-height:1.15;font-weight:800;color:#000}
@@ -114,7 +114,7 @@ function draw(){
   if(!CUR){$('sheet').innerHTML='<p class="help">Informe o computador e toque em <b>Gerar etiqueta</b>.</p>';return}
   var setor=$('setor').value||CUR.setor||'';
   var m=(+h<=30?3:2.5);var lbl='<div class="lbl" style="--w:'+w+'mm;--h:'+h+'mm;--m:'+m+'mm"><div class="qr">'+qrSvg(BASE+encodeURIComponent(CUR.id))+'</div><div class="tx">'+
-    '<img class="lg" src="logo.png" alt="ITS">'+
+    '<img class="lg" src="logo_pb.png" alt="ITS">'+
     '<div><div class="nm">'+esc(CUR.pc)+'</div><div class="st">'+esc(setor)+'</div><div class="idt">'+esc(CUR.id)+'</div></div>'+
     '<div class="dt">'+(+h<=30?'Escaneie o QR':'Escaneie para ver as manutenções')+'</div></div></div>';
   $('sheet').innerHTML=new Array(n+1).join(lbl);
