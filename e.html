@@ -19,6 +19,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 main{max-width:560px;margin:0 auto;padding:18px 14px 40px}
 h1{font-size:30px;line-height:1.1;margin:0;letter-spacing:.01em;overflow-wrap:anywhere}
 .setor{color:var(--mut);margin-top:4px}
+.id{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;background:var(--zone);color:var(--link);border:1px solid var(--acc);border-radius:99px;padding:1px 8px;margin-bottom:6px}
 .dates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
 .box .l{font-size:13px;color:var(--mut)}
@@ -50,7 +51,7 @@ input{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px
 (function(){
 var API='https://script.google.com/macros/s/AKfycbzvFC0lqccAd7dNy5MqCHTQGWKjtSaLBWAcC9eD2ZsWdLYPqKsCZE4egVJ8hAIuyooS/exec';
 var app=document.getElementById('app');
-var pc=(new URLSearchParams(location.search).get('pc')||'').trim().toUpperCase();
+var Qs=new URLSearchParams(location.search),eid=(Qs.get('id')||'').trim().toUpperCase(),pc=(Qs.get('pc')||'').trim().toUpperCase();
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function br(s){return /^\d{4}-\d{2}-\d{2}/.test(s||'')?s.slice(0,10).split('-').reverse().join('/'):(s||'')}
 function sess(){try{return JSON.parse(localStorage.getItem('sessao')||'null')}catch(e){return null}}
@@ -64,15 +65,16 @@ function status(p){
   return '<div class="st ok">Em '+dias+' dia'+(dias===1?'':'s')+'</div>';
 }
 function load(){
-  if(!pc){app.innerHTML='<p class="load">Código do equipamento não informado.</p>';return}
+  if(!eid&&!pc){app.innerHTML='<p class="load">Código do equipamento não informado.</p>';return}
   var s=sess();
-  post({acao:'equip',pc:pc,pin:s?s.pin:''}).then(function(t){
+  post({acao:'equip',id:eid,pc:pc,pin:s?s.pin:''}).then(function(t){
     var d;try{d=JSON.parse(t)}catch(e){throw new Error(t)}
     draw(d,s);
   }).catch(function(){app.innerHTML='<p class="load">Não foi possível carregar agora. Verifique a internet e recarregue a página.</p>'});
 }
 function draw(d,s){
-  var h='<h1>'+esc(d.pc)+'</h1>'+(d.setor?'<div class="setor">'+esc(d.setor)+'</div>':'');
+  if(!d.encontrado&&eid){app.innerHTML='<p class="load">Equipamento '+esc(eid)+' não encontrado.</p>';return}
+  var h=(d.id?'<div class="id">'+esc(d.id)+'</div>':'')+'<h1>'+esc(d.pc||eid)+'</h1>'+(d.setor?'<div class="setor">'+esc(d.setor)+'</div>':'');
   if(!d.encontrado)h+='<p class="muted" style="margin-top:14px">Este equipamento ainda não tem manutenção registrada.</p>';
   h+='<div class="dates"><div class="box"><div class="l">Última preventiva</div><div class="v">'+(d.ultimaPreventiva?esc(br(d.ultimaPreventiva)):'—')+'</div></div>'+
      '<div class="box next"><div class="l">Próxima preventiva</div><div class="v">'+(d.proxima?esc(br(d.proxima)):'A definir')+'</div>'+status(d.proxima)+'</div></div>';
@@ -82,7 +84,8 @@ function draw(d,s){
     h+='<div class="card"><h2>Configuração</h2>'+(keys.length?'<dl>'+keys.map(function(k){return '<dt>'+esc(k)+'</dt><dd>'+esc(d.config[k])+'</dd>'}).join('')+'</dl>':'<p class="muted">Sem configuração cadastrada. Preencha na aba Equipamentos da planilha.</p>')+'</div>';
     h+='<div class="card"><h2>Histórico</h2>'+((d.historico||[]).length?'<ul class="hist">'+d.historico.map(function(x){
       return '<li><b>'+esc(br(x.data))+' · '+esc(x.tipo||'')+'</b> — '+esc(x.tecnico||'')+(x.defeito?'<br>Defeito: '+esc(x.defeito):'')+(x.itens?'<br>Itens: '+esc(x.itens):'')+(x.renomeado?'<br>Renomeado: '+esc(x.renomeado):'')+'</li>'}).join('')+'</ul>':'<p class="muted">Nenhum registro.</p>')+'</div>';
-    h+='<div class="row"><a class="btn pri" href="./">Registrar manutenção</a><a class="btn" href="etiqueta.html?pc='+encodeURIComponent(d.pc)+'">Etiqueta</a></div>';
+    var qs='id='+encodeURIComponent(d.id||'')+'&pc='+encodeURIComponent(d.pc||'')+'&setor='+encodeURIComponent(d.setor||'');
+    h+='<div class="row"><a class="btn pri" href="./?'+qs+'">Registrar manutenção</a>'+(d.id?'<a class="btn" href="etiqueta.html?id='+encodeURIComponent(d.id)+'">Etiqueta</a>':'')+'</div>';
   }else{
     h+='<div class="card"><h2>Área técnica</h2><p class="muted">Técnicos: digite seu PIN para ver configuração e histórico.</p><input type="password" id="pin" inputmode="numeric" maxlength="6" aria-label="PIN"><div class="row"><button class="btn pri" id="ent">Entrar</button></div><p class="msg" id="msg"></p></div>';
   }

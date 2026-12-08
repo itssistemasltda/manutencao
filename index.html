@@ -148,6 +148,17 @@ function showDraftNote(d){
 }
 var D=loadDraft();
 if(D){A=D.A||{};path=D.path;mode=D.mode==='review'?'review':'form';qPick=''}else reset();
+(function(){
+  var P=new URLSearchParams(location.search),pid=(P.get('id')||'').toUpperCase(),ppc=(P.get('pc')||'').toUpperCase(),pst=P.get('setor')||'';
+  if(!pid&&!ppc)return;
+  if(!D||path.length<=1){
+    if(D)reset();D=null;
+    if(ppc){A['Nome do computador']=ppc;A.__pc0=ppc}
+    if(pid)A.__id=pid;
+    if(SETORES.indexOf(pst)>=0)A['Setor']=pst;
+  }
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+})();
 var form=document.getElementById('form'),bBack=document.getElementById('back'),bNext=document.getElementById('next'),prog=document.getElementById('prog');
 
 function field(q){
@@ -193,7 +204,9 @@ function valid(sec){
 }
 function answered(){
   var seen={};path.forEach(function(k){S[k].qs.forEach(function(q){seen[q.id]=1})});
-  var o={};o[TEC]=SESS?SESS.nome:'';ORDER.forEach(function(id){if(seen[id])o[id]=A[id]==null?'':A[id]});return o;
+  var o={};o[TEC]=SESS?SESS.nome:'';ORDER.forEach(function(id){if(seen[id])o[id]=A[id]==null?'':A[id]});
+  if(A.__id&&String(A['Nome do computador']||'').toUpperCase()===A.__pc0)o['ID do equipamento']=A.__id;
+  return o;
 }
 var SESS=(function(){try{return JSON.parse(store('sessao')||'null')}catch(e){return null}})();
 function drawWho(){
@@ -236,7 +249,7 @@ function render(){
   }
   if(mode==='done'){
     var fin=String(A['Novo nome padronizado']||A['Nome do computador']||'').toUpperCase();
-    var etq=A['Tipo de Manutenção']==='Programada'&&fin?'<a class="btn" style="display:flex;align-items:center;justify-content:center;width:100%;margin-top:10px;text-decoration:none;color:var(--ink)" href="etiqueta.html?pc='+encodeURIComponent(fin)+'&d='+encodeURIComponent(A['Data da Execução']||'')+'&s='+encodeURIComponent(A['Setor']||'')+'">Imprimir etiqueta com QR code</a>':'';
+    var etq=A['Tipo de Manutenção']==='Programada'&&(A.__rid||fin)?'<a class="btn" style="display:flex;align-items:center;justify-content:center;width:100%;margin-top:10px;text-decoration:none;color:var(--ink)" href="etiqueta.html?'+(A.__rid?'id='+encodeURIComponent(A.__rid):'pc='+encodeURIComponent(fin)+'&s='+encodeURIComponent(A['Setor']||''))+'">Imprimir etiqueta com QR code</a>':'';
     form.innerHTML='<div class="okbox"><div class="big">✓</div><h2>Registro enviado</h2><p>A manutenção foi gravada na planilha.</p>'+etq+'<button type="button" class="btn pri" id="novo" style="width:100%;margin-top:10px">Novo registro</button></div>';
     document.getElementById('novo').onclick=function(){reset();render();scrollTo(0,0)};
     showDraftNote(null);
@@ -286,7 +299,7 @@ function enviar(){
   fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({pin:SESS.pin},answered()))})
    .then(function(r){return r.text()})
    .then(function(t){if(t.indexOf('erro: PIN')===0){bNext.disabled=false;SESS=null;try{localStorage.removeItem('sessao')}catch(e){}render();renderLogin('Seu PIN não é mais válido. Digite o PIN atual; o registro continua salvo.');return}
-     if(t.indexOf('ok')!==0)throw new Error(t.slice(0,120)||'resposta vazia');bNext.disabled=false;try{localStorage.removeItem('rascunho')}catch(e){}mode='done';render();scrollTo(0,0)})
+     if(t.indexOf('ok')!==0)throw new Error(t.slice(0,120)||'resposta vazia');A.__rid=t.slice(2).trim();bNext.disabled=false;try{localStorage.removeItem('rascunho')}catch(e){}mode='done';render();scrollTo(0,0)})
    .catch(function(err){bNext.disabled=false;bNext.textContent='Tentar de novo';m.textContent='Não foi possível enviar ('+(err&&err.message||'sem conexão')+'). Verifique a internet e tente de novo.'});
 }
 render();
