@@ -87,7 +87,7 @@ dd{margin:0;font-weight:500}
 <script>
 (function(){
 var TEC='Nome do técnico';
-var SETORES=["Agência Transfusional", "Almoxarifado", "Ambulatório", "Arquivo Médico", "Assistente Social", "Auditoria", "Centro Cirúrgico", "CME", "Comunicação", "Contabilidade", "Contratos", "COREME", "Custos", "Departamento Pessoal", "DRG", "Endoscopia / Colonoscopia", "Farmácia", "Faturamento", "Fisioterapia", "GAS", "Gestão com Pessoas", "HBS Unidade II", "Imagem", "Informática", "Laboratório", "Lanchonete", "Lavanderia", "Licitações", "Limpeza e Higienização", "Manutenção", "Nefrologia", "NIR", "Núcleo de Gestão Estratégica", "Nutrição", "Odontologia", "Prestação de contas", "Psicologia", "Recepção Ambulatorial", "Recepção de Internação", "RHC - Registro hospitalar de câncer", "SCIH", "Serviço de Hotelaria Hospitalar", "Serviço de Nutrição e Dietética", "SESMT", "Superintendência", "Telefonia", "Tesouraria", "UPA", "UTI 3º ANDAR", "UTI 4º ANDAR", "UTI 5º ANDAR", "Vitaplan", "4° andar Ala A", "4° andar Ala B", "4° andar Ala C", "5° andar Ala A", "5° andar Ala B"];
+var SETORES=["Agência Transfusional", "Almoxarifado", "Ambulatório", "Arquivo Médico", "Assistente Social", "Auditoria", "Centro Cirúrgico", "CME", "Comunicação", "Contabilidade", "Contratos", "COREME", "Custos", "Departamento Pessoal", "DRG", "Endoscopia / Colonoscopia", "Farmácia", "Faturamento", "Fisioterapia", "GAS", "Gestão com Pessoas", "HBS Unidade II", "Imagem", "Informática", "Laboratório", "Lanchonete", "Lavanderia", "Licitações", "Limpeza e Higienização", "Manutenção", "Nefrologia", "NIR", "Núcleo de Gestão Estratégica", "Nutrição", "Odontologia", "Prestação de contas", "Psicologia", "Recepção Ambulatorial", "Recepção de Internação", "RHC - Registro hospitalar de câncer", "SCIH", "Serviço de Hotelaria Hospitalar", "Serviço de Nutrição e Dietética", "SESMT", "Superintendência", "Telefonia", "Tesouraria", "UPA", "UTI 3º ANDAR", "UTI 4º ANDAR", "UTI 5º ANDAR", "Vitaplan", "4° andar Ala A", "4° andar Ala B", "4° andar Ala C", "5° andar Ala A", "5° andar Ala B"].map(function(x){return x.toUpperCase()});
 var S={
  os:{t:'Ordem de Serviço',qs:[
   {id:'Número da Ordem de serviço',type:'text',num:1,help:'Número da OS da preventiva do setor ou da corretiva do equipamento.'},
@@ -158,7 +158,7 @@ if(D){A=D.A||{};path=D.path;mode=D.mode==='review'?'review':'form';qPick=''}else
   PRE=function(){
     if(ppc){A['Nome do computador']=ppc;A.__pc0=ppc}
     if(pid)A.__id=pid;
-    if(SETORES.indexOf(pst)>=0)A['Setor']=pst;
+    pst=pst.toUpperCase();if(SETORES.indexOf(pst)>=0)A['Setor']=pst;
     if(['ITS','HBS','BSBS','PROHOSP','UPA'].indexOf(pdo)>=0)A['Tipo do Patrimônio']=pdo;
     if(ppa)A['Patrimônio']=ppa;
   };

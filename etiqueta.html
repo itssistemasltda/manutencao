@@ -63,7 +63,7 @@ input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radi
       <div><label for="pat">Nº de patrimônio</label><input id="pat" inputmode="numeric" autocomplete="off"></div>
     </div>
     <div><label for="pc">Nome do computador</label><input id="pc" autocapitalize="characters" autocomplete="off" placeholder="Ex.: WKSFAR03" style="text-transform:uppercase"></div>
-    <div><label for="setor">Setor</label><input id="setor" autocomplete="off"></div>
+    <div><label for="setor">Setor</label><input id="setor" autocomplete="off" style="text-transform:uppercase"></div>
     <div class="grid">
       <div><label for="tam">Tamanho da etiqueta</label><select id="tam"><option value="60x40">60 × 40 mm</option><option value="50x30">50 × 30 mm</option><option value="100x50">100 × 50 mm</option><option value="70x50">70 × 50 mm</option></select></div>
       <div><label for="qtd">Cópias</label><input id="qtd" type="number" min="1" max="20" value="1" inputmode="numeric"></div>
@@ -112,7 +112,7 @@ function draw(){
   $('page').textContent='@page{size:'+w+'mm '+h+'mm;margin:0}';
   $('imp').disabled=!CUR;
   if(!CUR){$('sheet').innerHTML='<p class="help">Informe o computador e toque em <b>Gerar etiqueta</b>.</p>';return}
-  var setor=$('setor').value||CUR.setor||'';
+  var setor=($('setor').value||CUR.setor||'').toUpperCase();
   var m=(+h<=30?3:2.5);var lbl='<div class="lbl" style="--w:'+w+'mm;--h:'+h+'mm;--m:'+m+'mm"><div class="qr">'+qrSvg(BASE+encodeURIComponent(CUR.id))+'</div><div class="tx">'+
     '<img class="lg" src="logo_pb.png" alt="ITS">'+
     '<div><div class="nm">'+esc(CUR.pc)+'</div><div class="st">'+esc(setor)+'</div><div class="idt">'+esc(CUR.id)+'</div></div>'+
@@ -130,7 +130,7 @@ function gerar(byId){
   if(!byId&&(!dono||!pat)){$('msg').textContent='Informe o dono e o número de patrimônio.';return}
   if(!byId&&!pc){$('msg').textContent='Digite o nome do computador.';return}
   $('msg').textContent='Gerando…';$('gerar').disabled=true;
-  post({acao:'etiqueta',pin:SESS.pin,id:byId||'',dono:dono,patrimonio:pat,pc:pc,setor:$('setor').value.trim()}).then(function(t){
+  post({acao:'etiqueta',pin:SESS.pin,id:byId||'',dono:dono,patrimonio:pat,pc:pc,setor:$('setor').value.trim().toUpperCase()}).then(function(t){
     $('gerar').disabled=false;
     if(t.indexOf('erro: PIN')===0){SESS=null;try{localStorage.removeItem('sessao')}catch(e){}drawAuth();$('msg').textContent='Digite seu PIN novamente.';return}
     var d=JSON.parse(t);
