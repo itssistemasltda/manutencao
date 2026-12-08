@@ -33,7 +33,7 @@ button,input{font:inherit;color:inherit}
 .lab{display:block;font-weight:600;margin-bottom:6px}
 .req{color:var(--err)}
 .help{color:var(--mut);font-size:14px;margin:-2px 0 8px}
-input[type=text],input[type=date],input[type=search]{width:100%;min-height:50px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px}
+input[type=text],input[type=date],input[type=search],input[type=password]{width:100%;min-height:50px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px}
 .opts{display:grid;gap:8px}
 .opt{display:flex;gap:12px;align-items:center;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;user-select:none}
 .opt input{width:22px;height:22px;margin:0;accent-color:var(--blue);flex:none}
@@ -63,6 +63,8 @@ dd{margin:0;font-weight:500}
 .okbox .big{width:72px;height:72px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:40px;margin:0 auto 14px}
 .msg{color:var(--err);font-size:14px;margin-top:12px}
 .load{color:var(--mut);font-size:14px;margin-top:8px}
+.top .sub button{background:none;border:0;padding:0 0 0 4px;color:#b35a00;font:inherit;font-weight:600;cursor:pointer;text-decoration:underline}
+.pin{font-size:28px!important;letter-spacing:.5em;text-align:center}
 .draft{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--zone);border:1px solid var(--blue);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -71,7 +73,7 @@ dd{margin:0;font-weight:500}
 <header class="top">
   <div class="in">
     <img src="logo.png" alt="ITS Sistemas">
-    <div class="tt"><h1>Controle de Manutenção</h1><div class="sub">Preventiva e corretiva · HBS</div></div>
+    <div class="tt"><h1>Controle de Manutenção</h1><div class="sub" id="who">Preventiva e corretiva · HBS</div></div>
   </div>
   <div class="prog"><i id="prog"></i></div>
 </header>
@@ -87,7 +89,6 @@ var TEC='Nome do técnico';
 var SETORES=["Agência Transfusional", "Almoxarifado", "Ambulatório", "Arquivo Médico", "Assistente Social", "Auditoria", "Centro Cirúrgico", "CME", "Comunicação", "Contabilidade", "Contratos", "COREME", "Custos", "Departamento Pessoal", "DRG", "Endoscopia / Colonoscopia", "Farmácia", "Faturamento", "Fisioterapia", "GAS", "Gestão com Pessoas", "HBS Unidade II", "Imagem", "Informática", "Laboratório", "Lanchonete", "Lavanderia", "Licitações", "Limpeza e Higienização", "Manutenção", "Nefrologia", "NIR", "Núcleo de Gestão Estratégica", "Nutrição", "Odontologia", "Prestação de contas", "Psicologia", "Recepção Ambulatorial", "Recepção de Internação", "RHC - Registro hospitalar de câncer", "SCIH", "Serviço de Hotelaria Hospitalar", "Serviço de Nutrição e Dietética", "SESMT", "Superintendência", "Telefonia", "Tesouraria", "UPA", "UTI 3º ANDAR", "UTI 4º ANDAR", "UTI 5º ANDAR", "Vitaplan", "4° andar Ala A", "4° andar Ala B", "4° andar Ala C", "5° andar Ala A", "5° andar Ala B"];
 var S={
  os:{t:'Ordem de Serviço',qs:[
-  {id:TEC,type:'chips',req:1,opts:['Braulio','Mateus'],help:'Fica lembrado neste celular para os próximos registros.'},
   {id:'Número da Ordem de serviço',type:'text',num:1,help:'Número da OS da preventiva do setor ou da corretiva do equipamento.'},
   {id:'Data da Execução',type:'date',req:1}],next:function(){return 'pat'}},
  pat:{t:'Patrimônio',qs:[
@@ -124,7 +125,7 @@ function br(s){return /^\d{4}-\d{2}-\d{2}$/.test(s||'')?s.split('-').reverse().j
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 
 var A,path,mode,qPick='';
-function reset(){A={};A[TEC]=store('tecnico')||'';A['Data da Execução']=today();path=['os'];mode='form';qPick='';try{localStorage.removeItem('rascunho')}catch(e){}}
+function reset(){A={};A['Data da Execução']=today();path=['os'];mode='form';qPick='';try{localStorage.removeItem('rascunho')}catch(e){}}
 function saveDraft(){
   if(mode==='done')return;
   if(mode==='form'){try{read(path[path.length-1])}catch(e){}}
@@ -191,9 +192,37 @@ function valid(sec){
 }
 function answered(){
   var seen={};path.forEach(function(k){S[k].qs.forEach(function(q){seen[q.id]=1})});
-  var o={};ORDER.forEach(function(id){if(seen[id])o[id]=A[id]==null?'':A[id]});return o;
+  var o={};o[TEC]=SESS?SESS.nome:'';ORDER.forEach(function(id){if(seen[id])o[id]=A[id]==null?'':A[id]});return o;
+}
+var SESS=(function(){try{return JSON.parse(store('sessao')||'null')}catch(e){return null}})();
+function drawWho(){
+  var w=document.getElementById('who');
+  if(SESS){w.innerHTML='Técnico: <b>'+esc(SESS.nome)+'</b> ·<button type="button" id="sair">Sair</button>';document.getElementById('sair').onclick=sair}
+  else w.textContent='Preventiva e corretiva · HBS';
+}
+function sair(){SESS=null;try{localStorage.removeItem('sessao')}catch(e){}render()}
+function renderLogin(msg){
+  prog.style.width='0%';bBack.style.visibility='hidden';document.querySelector('.bar').style.display='';bNext.disabled=false;bNext.textContent='Entrar';
+  document.getElementById('draft').style.display='none';
+  form.innerHTML='<div class="step">Acesso do técnico</div><h2>Digite seu PIN</h2><p class="help" style="margin-top:8px">Cada técnico tem um PIN pessoal de 6 dígitos. Você só precisa digitar uma vez neste celular.</p>'+
+    '<div class="q"><input type="password" id="pin" class="pin" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="PIN"></div><p class="msg" id="msg">'+esc(msg||'')+'</p>';
+  var i=document.getElementById('pin');i.focus();
+}
+function entrar(){
+  var i=document.getElementById('pin'),m=document.getElementById('msg'),pin=(i.value||'').replace(/\D/g,'');
+  if(pin.length!==6){m.textContent='O PIN tem 6 dígitos.';return}
+  bNext.disabled=true;bNext.textContent='Verificando…';m.textContent='';
+  fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao:'login',pin:pin})})
+   .then(function(r){return r.text()})
+   .then(function(t){
+     if(t.indexOf('ok ')===0){SESS={pin:pin,nome:t.slice(3).trim()};store('sessao',JSON.stringify(SESS));render();scrollTo(0,0)}
+     else{bNext.disabled=false;bNext.textContent='Entrar';m.textContent='PIN não reconhecido. Confira e tente de novo.';i.value='';i.focus()}})
+   .catch(function(){bNext.disabled=false;bNext.textContent='Entrar';m.textContent='Sem conexão. Tente de novo.'});
 }
 function render(){
+  drawWho();
+  if(!SESS)return renderLogin();
+  bBack.style.visibility='';bNext.disabled=false;document.getElementById('draft').style.display='';
   var k=path[path.length-1];
   prog.style.width=(mode==='done'?100:mode==='review'?92:Math.min(85,path.length*12))+'%';
   bBack.disabled=path.length<2&&mode==='form';
@@ -236,23 +265,25 @@ form.addEventListener('click',function(e){
     all.forEach(function(i){i.checked=i.value==='NENHUM'?false:!allOn});b.textContent=allOn?'Marcar todos':'Desmarcar todos';saveDraft()}
 });
 form.addEventListener('submit',function(e){e.preventDefault();bNext.click()});
+form.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='pin'){e.preventDefault();entrar()}});
 bBack.onclick=function(){
   if(mode==='review'){mode='form';render();return}
   read(path[path.length-1]);path.pop();render();scrollTo(0,0);
 };
 bNext.onclick=function(){
+  if(!SESS)return entrar();
   if(mode==='review')return enviar();
   var k=path[path.length-1];read(k);if(!valid(k))return;
-  if(k==='os'&&A[TEC])store('tecnico',A[TEC]);
   var n=S[k].next(A);if(n)path.push(n);else mode='review';
   render();scrollTo(0,0);
 };
 var API='https://script.google.com/macros/s/AKfycbzvFC0lqccAd7dNy5MqCHTQGWKjtSaLBWAcC9eD2ZsWdLYPqKsCZE4egVJ8hAIuyooS/exec';
 function enviar(){
   var m=document.getElementById('msg');bNext.disabled=true;bNext.textContent='Enviando…';m.textContent='';
-  fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(answered())})
+  fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({pin:SESS.pin},answered()))})
    .then(function(r){return r.text()})
-   .then(function(t){if(t.indexOf('ok')!==0)throw new Error(t.slice(0,120)||'resposta vazia');bNext.disabled=false;try{localStorage.removeItem('rascunho')}catch(e){}mode='done';render();scrollTo(0,0)})
+   .then(function(t){if(t.indexOf('erro: PIN')===0){bNext.disabled=false;SESS=null;try{localStorage.removeItem('sessao')}catch(e){}render();renderLogin('Seu PIN não é mais válido. Digite o PIN atual; o registro continua salvo.');return}
+     if(t.indexOf('ok')!==0)throw new Error(t.slice(0,120)||'resposta vazia');bNext.disabled=false;try{localStorage.removeItem('rascunho')}catch(e){}mode='done';render();scrollTo(0,0)})
    .catch(function(err){bNext.disabled=false;bNext.textContent='Tentar de novo';m.textContent='Não foi possível enviar ('+(err&&err.message||'sem conexão')+'). Verifique a internet e tente de novo.'});
 }
 render();
