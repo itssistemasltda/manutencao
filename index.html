@@ -93,8 +93,8 @@ var S={
   {id:'Número da Ordem de serviço',type:'text',num:1,help:'Número da OS da preventiva do setor ou da corretiva do equipamento.'},
   {id:'Data da Execução',type:'date',req:1}],next:function(){return 'pat'}},
  pat:{t:'Patrimônio',qs:[
-  {id:'Tipo do Patrimônio',type:'chips',opts:['PROHOSP','UPA','BSBS','Hospital Bom Samaritano','Outro']},
-  {id:'Patrimônio',type:'text',num:1}],next:function(){return 'eq'}},
+  {id:'Tipo do Patrimônio',type:'chips',req:1,opts:['ITS','HBS','BSBS','PROHOSP','UPA'],help:'De quem é o equipamento.'},
+  {id:'Patrimônio',type:'text',req:1,num:1,help:'Número da plaqueta de patrimônio. Ele forma o ID permanente do QR code.'}],next:function(){return 'eq'}},
  eq:{t:'Computador',note:'Informe o setor onde o computador está e o nome que aparece hoje no Windows.',qs:[
   {id:'Setor',type:'pick',req:1,opts:SETORES,ph:'Digite: farm, uti, recep…'},
   {id:'Nome do computador',type:'text',req:1,upper:1,help:'Nome atual, como aparece no Windows (ex.: WKSFAR01).'},
@@ -143,20 +143,27 @@ function showDraftNote(d){
   if(!d){el.innerHTML='';return}
   var h=new Date(d.t),hh=String(h.getHours()).padStart(2,'0')+':'+String(h.getMinutes()).padStart(2,'0');
   var dia=h.toDateString()===new Date().toDateString()?'hoje':h.getDate()+'/'+(h.getMonth()+1);
-  el.innerHTML='<div class="draft"><span>Registro em andamento recuperado (salvo '+dia+' às '+hh+').</span><button type="button" class="link" id="descartar">Descartar e começar de novo</button></div>';
-  document.getElementById('descartar').onclick=function(){reset();showDraftNote(null);render();scrollTo(0,0)};
+  el.innerHTML='<div class="draft"><span>Registro em andamento recuperado (salvo '+dia+' às '+hh+').</span>'+
+    (PRE?'<button type="button" class="link" id="novoqr">Descartar e registrar '+esc(PRE.nome)+'</button>':'<button type="button" class="link" id="descartar">Descartar e começar de novo</button>')+'</div>';
+  var bd=document.getElementById('descartar'),bq=document.getElementById('novoqr');
+  if(bd)bd.onclick=function(){reset();showDraftNote(null);render();scrollTo(0,0)};
+  if(bq)bq.onclick=function(){var f=PRE;reset();f();PRE=null;showDraftNote(null);render();scrollTo(0,0)};
 }
+var PRE=null;
 var D=loadDraft();
 if(D){A=D.A||{};path=D.path;mode=D.mode==='review'?'review':'form';qPick=''}else reset();
 (function(){
-  var P=new URLSearchParams(location.search),pid=(P.get('id')||'').toUpperCase(),ppc=(P.get('pc')||'').toUpperCase(),pst=P.get('setor')||'';
+  var P=new URLSearchParams(location.search),pid=(P.get('id')||'').toUpperCase(),ppc=(P.get('pc')||'').toUpperCase(),pst=P.get('setor')||'',pdo=(P.get('dono')||'').toUpperCase(),ppa=P.get('pat')||'';
   if(!pid&&!ppc)return;
-  if(!D||path.length<=1){
-    if(D)reset();D=null;
+  PRE=function(){
     if(ppc){A['Nome do computador']=ppc;A.__pc0=ppc}
     if(pid)A.__id=pid;
     if(SETORES.indexOf(pst)>=0)A['Setor']=pst;
-  }
+    if(['ITS','HBS','BSBS','PROHOSP','UPA'].indexOf(pdo)>=0)A['Tipo do Patrimônio']=pdo;
+    if(ppa)A['Patrimônio']=ppa;
+  };
+  PRE.nome=ppc||pid;
+  if(!D||path.length<=1){if(D)reset();D=null;PRE();PRE=null}
   try{history.replaceState(null,'',location.pathname)}catch(e){}
 })();
 var form=document.getElementById('form'),bBack=document.getElementById('back'),bNext=document.getElementById('next'),prog=document.getElementById('prog');
@@ -249,7 +256,7 @@ function render(){
   }
   if(mode==='done'){
     var fin=String(A['Novo nome padronizado']||A['Nome do computador']||'').toUpperCase();
-    var etq=A['Tipo de Manutenção']==='Programada'&&(A.__rid||fin)?'<a class="btn" style="display:flex;align-items:center;justify-content:center;width:100%;margin-top:10px;text-decoration:none;color:var(--ink)" href="etiqueta.html?'+(A.__rid?'id='+encodeURIComponent(A.__rid):'pc='+encodeURIComponent(fin)+'&s='+encodeURIComponent(A['Setor']||''))+'">Imprimir etiqueta com QR code</a>':'';
+    var etq=A['Tipo de Manutenção']==='Programada'&&(A.__rid||fin)?'<a class="btn" style="display:flex;align-items:center;justify-content:center;width:100%;margin-top:10px;text-decoration:none;color:var(--ink)" href="etiqueta.html?'+(A.__rid?'id='+encodeURIComponent(A.__rid):'pc='+encodeURIComponent(fin)+'&s='+encodeURIComponent(A['Setor']||'')+'&dono='+encodeURIComponent(A['Tipo do Patrimônio']||'')+'&pat='+encodeURIComponent(A['Patrimônio']||''))+'">Imprimir etiqueta com QR code</a>':'';
     form.innerHTML='<div class="okbox"><div class="big">✓</div><h2>Registro enviado</h2><p>A manutenção foi gravada na planilha.</p>'+etq+'<button type="button" class="btn pri" id="novo" style="width:100%;margin-top:10px">Novo registro</button></div>';
     document.getElementById('novo').onclick=function(){reset();render();scrollTo(0,0)};
     showDraftNote(null);

@@ -54,6 +54,10 @@ input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radi
 <header class="top"><div class="in"><img src="logo.png" alt="ITS Sistemas"><span>Etiqueta do equipamento</span></div></header>
 <main>
   <div class="form">
+    <div class="grid">
+      <div><label for="dono">Dono do patrimônio</label><select id="dono"><option value="">Escolher</option><option>ITS</option><option>HBS</option><option>BSBS</option><option>PROHOSP</option><option>UPA</option></select></div>
+      <div><label for="pat">Nº de patrimônio</label><input id="pat" inputmode="numeric" autocomplete="off"></div>
+    </div>
     <div><label for="pc">Nome do computador</label><input id="pc" autocapitalize="characters" autocomplete="off" placeholder="Ex.: WKSFAR03" style="text-transform:uppercase"></div>
     <div><label for="setor">Setor</label><input id="setor" autocomplete="off"></div>
     <div class="grid">
@@ -63,7 +67,7 @@ input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radi
     <p class="msg" id="msg"></p>
     <div id="auth"></div>
     <div class="row"><button class="btn pri" id="gerar">Gerar etiqueta</button><button class="btn" id="imp" disabled>Imprimir</button></div>
-    <p class="help">Cada computador recebe um ID único e permanente (ex.: ITS-00001). O QR usa esse ID e continua valendo mesmo se o computador for renomeado.</p>
+    <p class="help">O ID do QR é formado pelo dono + patrimônio (ex.: HBS-528352692). Ele é permanente: continua valendo mesmo se o computador for renomeado ou mudar de setor.</p>
   </div>
   <div class="prev"><h2>Pré-visualização</h2><div class="sheet" id="sheet"></div></div>
 </main>
@@ -81,6 +85,8 @@ var SESS=(function(){try{return JSON.parse(store('sessao')||'null')}catch(e){ret
 var CUR=null;
 $('pc').value=(q.get('pc')||'').toUpperCase();
 $('setor').value=q.get('s')||q.get('setor')||'';
+$('dono').value=(q.get('dono')||'').toUpperCase();
+$('pat').value=q.get('pat')||'';
 $('tam').value=store('etq_tam')||'60x40';
 function drawAuth(){
   if(SESS){$('auth').innerHTML='<p class="help">Técnico: <b>'+esc(SESS.nome)+'</b></p>';$('gerar').disabled=false;return}
@@ -114,19 +120,20 @@ function draw(){
 }
 function gerar(byId){
   if(!SESS)return;
-  var pc=$('pc').value.trim().toUpperCase();
+  var pc=$('pc').value.trim().toUpperCase(),dono=$('dono').value,pat=$('pat').value.trim();
+  if(!byId&&(!dono||!pat)){$('msg').textContent='Informe o dono e o número de patrimônio.';return}
   if(!byId&&!pc){$('msg').textContent='Digite o nome do computador.';return}
   $('msg').textContent='Gerando…';$('gerar').disabled=true;
-  post({acao:'etiqueta',pin:SESS.pin,id:byId||'',pc:pc,setor:$('setor').value.trim()}).then(function(t){
+  post({acao:'etiqueta',pin:SESS.pin,id:byId||'',dono:dono,patrimonio:pat,pc:pc,setor:$('setor').value.trim()}).then(function(t){
     $('gerar').disabled=false;
     if(t.indexOf('erro: PIN')===0){SESS=null;try{localStorage.removeItem('sessao')}catch(e){}drawAuth();$('msg').textContent='Digite seu PIN novamente.';return}
     var d=JSON.parse(t);
     if(!d.ok){$('msg').textContent=d.erro||'Não foi possível gerar.';return}
-    CUR=d;$('pc').value=d.pc;if(!$('setor').value)$('setor').value=d.setor||'';$('msg').textContent='';draw();
+    CUR=d;$('pc').value=d.pc;var k=d.id.indexOf('-');$('dono').value=d.id.slice(0,k);$('pat').value=d.id.slice(k+1);if(!$('setor').value)$('setor').value=d.setor||'';$('msg').textContent='';draw();
   }).catch(function(){$('gerar').disabled=false;$('msg').textContent='Não foi possível gerar agora. Verifique a internet.'});
 }
-function start(){var id=(q.get('id')||'').toUpperCase();if(id)gerar(id);else if($('pc').value)gerar()}
-$('pc').addEventListener('input',function(){CUR=null;draw()});
+function start(){var id=(q.get('id')||'').toUpperCase();if(/^(ITS|HBS|BSBS|PROHOSP|UPA)-/.test(id))gerar(id);else if($('pc').value&&$('dono').value&&$('pat').value)gerar()}
+['pc','dono','pat'].forEach(function(id){$(id).addEventListener('input',function(){CUR=null;draw()})});
 ['setor','tam','qtd'].forEach(function(id){$(id).addEventListener('input',draw)});
 $('gerar').onclick=function(){gerar()};
 $('imp').onclick=function(){if(!CUR)return;draw();window.print()};

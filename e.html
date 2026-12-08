@@ -84,7 +84,7 @@ function draw(d,s){
     h+='<div class="card"><h2>Configuração</h2>'+(keys.length?'<dl>'+keys.map(function(k){return '<dt>'+esc(k)+'</dt><dd>'+esc(d.config[k])+'</dd>'}).join('')+'</dl>':'<p class="muted">Sem configuração cadastrada. Preencha na aba Equipamentos da planilha.</p>')+'</div>';
     h+='<div class="card"><h2>Histórico</h2>'+((d.historico||[]).length?'<ul class="hist">'+d.historico.map(function(x){
       return '<li><b>'+esc(br(x.data))+' · '+esc(x.tipo||'')+'</b> — '+esc(x.tecnico||'')+(x.defeito?'<br>Defeito: '+esc(x.defeito):'')+(x.itens?'<br>Itens: '+esc(x.itens):'')+(x.renomeado?'<br>Renomeado: '+esc(x.renomeado):'')+'</li>'}).join('')+'</ul>':'<p class="muted">Nenhum registro.</p>')+'</div>';
-    var qs='id='+encodeURIComponent(d.id||'')+'&pc='+encodeURIComponent(d.pc||'')+'&setor='+encodeURIComponent(d.setor||'');
+    var qs='id='+encodeURIComponent(d.id||'')+'&pc='+encodeURIComponent(d.pc||'')+'&setor='+encodeURIComponent(d.setor||'')+'&dono='+encodeURIComponent(d.dono||'')+'&pat='+encodeURIComponent(d.patrimonio||'');
     h+='<div class="row"><a class="btn pri" href="./?'+qs+'">Registrar manutenção</a>'+(d.id?'<a class="btn" href="etiqueta.html?id='+encodeURIComponent(d.id)+'">Etiqueta</a>':'')+'</div>';
   }else{
     h+='<div class="card"><h2>Área técnica</h2><p class="muted">Técnicos: digite seu PIN para ver configuração e histórico.</p><input type="password" id="pin" inputmode="numeric" maxlength="6" aria-label="PIN"><div class="row"><button class="btn pri" id="ent">Entrar</button></div><p class="msg" id="msg"></p></div>';
