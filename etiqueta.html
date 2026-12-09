@@ -26,6 +26,8 @@ input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radi
 .prev h2{font-size:15px;margin:0 0 8px;color:var(--mut);font-weight:600}
 .sheet{display:flex;flex-wrap:wrap;gap:10px}
 .msg{color:#b3261e;font-size:14px}
+.msg.ok{color:#0b7a4b;font-weight:600}
+.msg .chip{margin:4px 6px 0 0;min-height:34px;padding:4px 12px;border-radius:99px;border:1px solid #dddcdc;background:#fff;font:inherit;font-weight:700;cursor:pointer}
 .nav{max-width:640px;margin:0 auto;padding:10px 14px 0;display:flex;gap:8px}
 .nav a,.nav button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card,#fff);color:var(--ink);font:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer}
 @media print{.nav{display:none!important}}
@@ -71,7 +73,7 @@ input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radi
     <p class="msg" id="msg"></p>
     <div id="auth"></div>
     <div class="row"><button class="btn pri" id="gerar">Gerar etiqueta</button><button class="btn" id="imp" disabled>Imprimir</button></div>
-    <p class="help">O ID do QR é formado pelo dono + patrimônio (ex.: HBS-528352692). Ele é permanente: continua valendo mesmo se o computador for renomeado ou mudar de setor.</p>
+    <p class="help">Digite o patrimônio: se o equipamento já tiver etiqueta, ela aparece sozinha. O ID do QR é formado pelo dono + patrimônio (ex.: HBS-528352692). Ele é permanente: continua valendo mesmo se o computador for renomeado ou mudar de setor.</p>
   </div>
   <div class="prev"><h2>Pré-visualização</h2><div class="sheet" id="sheet"></div></div>
 </main>
@@ -98,11 +100,11 @@ function drawAuth(){
   $('gerar').disabled=true;
   $('auth').innerHTML='<label for="pin">PIN do técnico</label><div class="pinbox"><input id="pin" type="password" inputmode="numeric" maxlength="6"><button class="btn" id="ent" type="button">Entrar</button></div>';
   $('ent').onclick=function(){
-    var pin=$('pin').value.replace(/\D/g,'');if(pin.length!==6){$('msg').textContent='O PIN tem 6 dígitos.';return}
+    var pin=$('pin').value.replace(/\D/g,'');if(pin.length!==6){$('msg').className='msg';$('msg').textContent='O PIN tem 6 dígitos.';return}
     post({acao:'login',pin:pin}).then(function(t){
-      if(t.indexOf('ok ')===0){SESS={pin:pin,nome:t.slice(3).trim()};store('sessao',JSON.stringify(SESS));$('msg').textContent='';drawAuth();start()}
-      else $('msg').textContent='PIN não reconhecido.';
-    }).catch(function(){$('msg').textContent='Sem conexão.'});
+      if(t.indexOf('ok ')===0){SESS={pin:pin,nome:t.slice(3).trim()};store('sessao',JSON.stringify(SESS));$('msg').className='msg';$('msg').textContent='';drawAuth();start();carregarLista()}
+      else $('msg').className='msg';$('msg').textContent='PIN não reconhecido.';
+    }).catch(function(){$('msg').className='msg';$('msg').textContent='Sem conexão.'});
   };
 }
 function qrSvg(text){var qr=qrcode(0,'M');qr.addData(text);qr.make();return qr.createSvgTag({cellSize:4,margin:0,scalable:true})}
@@ -127,23 +129,51 @@ function draw(){
 function gerar(byId){
   if(!SESS)return;
   var pc=$('pc').value.trim().toUpperCase(),dono=$('dono').value,pat=$('pat').value.trim();
-  if(!byId&&(!dono||!pat)){$('msg').textContent='Informe o dono e o número de patrimônio.';return}
-  if(!byId&&!pc){$('msg').textContent='Digite o nome do computador.';return}
-  $('msg').textContent='Gerando…';$('gerar').disabled=true;
+  if(!byId&&(!dono||!pat)){$('msg').className='msg';$('msg').textContent='Informe o dono e o número de patrimônio.';return}
+  if(!byId&&!pc){$('msg').className='msg';$('msg').textContent='Digite o nome do computador.';return}
+  $('msg').className='msg';$('msg').textContent='Gerando…';$('gerar').disabled=true;
   post({acao:'etiqueta',pin:SESS.pin,id:byId||'',dono:dono,patrimonio:pat,pc:pc,setor:$('setor').value.trim().toUpperCase()}).then(function(t){
     $('gerar').disabled=false;
-    if(t.indexOf('erro: PIN')===0){SESS=null;try{localStorage.removeItem('sessao')}catch(e){}drawAuth();$('msg').textContent='Digite seu PIN novamente.';return}
+    if(t.indexOf('erro: PIN')===0){SESS=null;try{localStorage.removeItem('sessao')}catch(e){}drawAuth();$('msg').className='msg';$('msg').textContent='Digite seu PIN novamente.';return}
     var d=JSON.parse(t);
-    if(!d.ok){$('msg').textContent=d.erro||'Não foi possível gerar.';return}
-    CUR=d;$('pc').value=d.pc;var k=d.id.indexOf('-');$('dono').value=d.id.slice(0,k);$('pat').value=d.id.slice(k+1);if(!$('setor').value)$('setor').value=d.setor||'';$('msg').textContent='';draw();
-  }).catch(function(){$('gerar').disabled=false;$('msg').textContent='Não foi possível gerar agora. Verifique a internet.'});
+    if(!d.ok){$('msg').className='msg';$('msg').textContent=d.erro||'Não foi possível gerar.';return}
+    CUR=d;$('pc').value=d.pc;var k=d.id.indexOf('-');$('dono').value=d.id.slice(0,k);$('pat').value=d.id.slice(k+1);if(!$('setor').value)$('setor').value=d.setor||'';$('msg').className='msg';$('msg').textContent='';draw();
+  }).catch(function(){$('gerar').disabled=false;$('msg').className='msg';$('msg').textContent='Não foi possível gerar agora. Verifique a internet.'});
 }
 function start(){var id=(q.get('id')||'').toUpperCase();if(/^(ITS|HBS|BSBS|PROHOSP|UPA)-/.test(id))gerar(id);else if($('pc').value&&$('dono').value&&$('pat').value)gerar()}
 ['pc','dono','pat'].forEach(function(id){$(id).addEventListener('input',function(){CUR=null;draw()})});
+var LISTA=null,tBusca=0,AUTO=false;
+function msg(t,ok){$('msg').className='msg'+(ok?' ok':'');$('msg').innerHTML=t}
+function pn(p){return String(p||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function sz(p){return pn(p).replace(/^0+(?=.)/,'')}
+function carregarLista(cb){
+  if(LISTA)return cb&&cb();if(!SESS)return;
+  post({acao:'lista',pin:SESS.pin}).then(function(t){try{var d=JSON.parse(t);if(d.ok){LISTA=d.lista;cb&&cb()}}catch(e){}}).catch(function(){});
+}
+function usar(x){
+  CUR={ok:true,id:x.id,pc:x.pc,setor:x.setor};
+  AUTO=true;var k=x.id.indexOf('-');$('dono').value=x.id.slice(0,k);$('pc').value=x.pc||'';$('setor').value=x.setor||'';
+  msg('✓ Este patrimônio já tem etiqueta ('+esc(x.id)+'). Não precisa gerar: é só imprimir.',true);draw();
+}
+function buscar(){
+  var p=sz($('pat').value),dono=$('dono').value;
+  if(!p||!SESS)return;
+  if(!LISTA){msg('Procurando etiqueta…');return carregarLista(buscar)}
+  var achados=LISTA.filter(function(x){var k=x.id.indexOf('-'),idp=x.id.slice(k+1);return (sz(idp)===p||sz(x.pat)===p)&&(!dono||x.id.slice(0,k)===dono)});
+  if(achados.length===1)return usar(achados[0]);
+  if(achados.length>1){
+    msg('Este patrimônio tem etiqueta em mais de um dono. Escolha:<br>'+achados.map(function(x,i){return '<button type="button" class="chip" data-i="'+i+'">'+esc(x.id)+' · '+esc(x.pc)+'</button>'}).join(''));
+    [].forEach.call($('msg').querySelectorAll('.chip'),function(b){b.onclick=function(){usar(achados[+b.getAttribute('data-i')])}});return;
+  }
+  msg(dono?'Nenhuma etiqueta com esse patrimônio. Preencha o nome e o setor e toque em <b>Gerar etiqueta</b>.':'Nenhuma etiqueta com esse patrimônio. Escolha o dono, preencha o nome e o setor e toque em <b>Gerar etiqueta</b>.');
+}
+['pat','dono'].forEach(function(id){$(id).addEventListener('input',function(){clearTimeout(tBusca);if(AUTO){AUTO=false;$('pc').value='';$('setor').value='';draw()}if(!$('pat').value.trim()){msg('');return}tBusca=setTimeout(buscar,450)})});
+
 ['setor','tam','qtd'].forEach(function(id){$(id).addEventListener('input',draw)});
+['pc','setor'].forEach(function(id){$(id).addEventListener('input',function(){AUTO=false})});
 $('gerar').onclick=function(){gerar()};
 $('imp').onclick=function(){if(!CUR)return;draw();window.print()};
-drawAuth();draw();if(SESS)start();
+drawAuth();draw();if(SESS){start();carregarLista()}
 })();
 </script>
 </body>
