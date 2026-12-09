@@ -218,7 +218,7 @@ function answered(){
 var SESS=(function(){try{return JSON.parse(store('sessao')||'null')}catch(e){return null}})();
 function drawWho(){
   var w=document.getElementById('who');
-  if(SESS){w.innerHTML='Técnico: <b>'+esc(SESS.nome)+'</b> · <a href="etiqueta.html">Etiquetas</a> ·<button type="button" id="sair">Sair</button>';document.getElementById('sair').onclick=sair}
+  if(SESS){w.innerHTML='Técnico: <b>'+esc(SESS.nome)+'</b> · <a href="cadastros.html">Cadastros</a> · <a href="etiqueta.html">Etiquetas</a> ·<button type="button" id="sair">Sair</button>';document.getElementById('sair').onclick=sair}
   else w.textContent='Preventiva e corretiva · HBS';
 }
 function sair(){SESS=null;try{localStorage.removeItem('sessao')}catch(e){}render()}

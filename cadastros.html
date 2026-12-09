@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadastros · ITS Sistemas</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f5f5;--card:#fff;--ink:#231f20;--mut:#656263;--line:#dddcdc;--zone:#fff3e6;--acc:#f68712;--link:#b35a00;--ok:#0b7a4b;--warn:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#151314;--card:#1f1c1d;--ink:#f2f0f0;--mut:#a8a5a6;--line:#3a3637;--zone:#2a1d10;--link:#ffa94d;--ok:#4fd39a;--warn:#ff8a80}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+.top{background:#fff;padding:12px 16px;border-bottom:3px solid var(--acc)}
+.top .in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.top img{height:40px}
+.top span{color:#656263;font-size:13px;border-left:2px solid var(--acc);padding-left:10px}
+.nav{max-width:760px;margin:0 auto;padding:10px 14px 0;display:flex;gap:8px}
+.nav a,.nav button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer}
+main{max-width:760px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:24px;margin:0 0 10px}
+.bar{display:grid;grid-template-columns:1fr minmax(0,14em);gap:8px}
+input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 6px}
+.chip{min-height:36px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#231f20}
+.chip small{font-weight:500;opacity:.8}
+.cnt{color:var(--mut);font-size:14px;margin:4px 0 8px}
+.list{display:grid;gap:8px}
+.it{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:start}
+.it .nm{font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.it .sub{color:var(--mut);font-size:14px}
+.it .id{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;background:var(--zone);color:var(--link);border:1px solid var(--acc);border-radius:99px;padding:0 7px;margin-left:6px;vertical-align:2px}
+.it .dt{text-align:right;font-size:13px;color:var(--mut);white-space:nowrap}
+.it .dt b{display:block;font-size:15px;color:var(--ink)}
+.ok{color:var(--ok)!important}.late{color:var(--warn)!important}
+.acts{grid-column:1/-1;display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.acts a{font-size:14px;font-weight:600;color:var(--link);text-decoration:none;padding:4px 10px;border:1px solid var(--line);border-radius:8px}
+.load{color:var(--mut);padding:30px 0;text-align:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.pin{font-size:22px;letter-spacing:.4em;text-align:center}
+.btn{min-height:46px;padding:10px 16px;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:#231f20;font:inherit;font-weight:700;cursor:pointer}
+.row{display:flex;gap:8px;margin-top:10px}
+.msg{color:var(--warn);font-size:14px;margin-top:6px}
+@media (max-width:520px){.bar{grid-template-columns:1fr}.it{grid-template-columns:1fr}.it .dt{text-align:left}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><img src="logo.png" alt="ITS Sistemas"><span>Consulta de cadastros</span></div></header>
+<nav class="nav"><button type="button" id="nvVoltar">← Voltar</button><a href="./">Início</a></nav>
+<main id="app"><p class="load">Carregando…</p></main>
+<script>
+(function(){
+document.getElementById('nvVoltar').onclick=function(){var r=document.referrer;if(history.length>1&&r&&r.indexOf(location.origin)===0)history.back();else location.href='./'};
+var API='https://script.google.com/macros/s/AKfycbzvFC0lqccAd7dNy5MqCHTQGWKjtSaLBWAcC9eD2ZsWdLYPqKsCZE4egVJ8hAIuyooS/exec';
+var app=document.getElementById('app'),L=[],F={q:'',setor:'',f:'todos'};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function br(s){return /^\d{4}-\d{2}-\d{2}/.test(s||'')?s.slice(0,10).split('-').reverse().join('/'):(s||'')}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
+function sess(){try{return JSON.parse(store('sessao')||'null')}catch(e){return null}}
+function post(b){return fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(function(r){return r.text()})}
+function sem(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase()}
+function dias(p){if(!p)return null;var h=new Date();h.setHours(0,0,0,0);return Math.round((new Date(p+'T00:00:00')-h)/864e5)}
+function login(m){
+  app.innerHTML='<div class="card"><h1>Acesso do técnico</h1><p class="sub">Digite seu PIN para consultar os cadastros.</p><input id="pin" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8"><div class="row"><button class="btn" id="ent">Entrar</button></div><div class="msg" id="msg">'+esc(m||'')+'</div></div>';
+  var b=document.getElementById('ent'),p=document.getElementById('pin');p.focus();
+  p.onkeydown=function(e){if(e.key==='Enter')b.click()};
+  b.onclick=function(){var pin=p.value.trim();if(!pin)return;b.disabled=true;
+    post({acao:'login',pin:pin}).then(function(t){if(t.indexOf('ok ')===0){store('sessao',JSON.stringify({pin:pin,nome:t.slice(3).trim()}));load()}else{b.disabled=false;document.getElementById('msg').textContent=t.replace(/^erro:\s*/,'')}})
+    .catch(function(){b.disabled=false;document.getElementById('msg').textContent='Sem conexão.'})};
+}
+function load(){
+  var s=sess();if(!s)return login();
+  app.innerHTML='<p class="load">Carregando cadastros…</p>';
+  post({acao:'lista',pin:s.pin}).then(function(t){
+    if(t.indexOf('erro: PIN')===0){store('sessao',null);return login('Digite seu PIN novamente.')}
+    var d=JSON.parse(t);L=d.lista||[];shell();
+  }).catch(function(){app.innerHTML='<p class="load">Não foi possível carregar agora. Verifique a internet e recarregue.</p>'});
+}
+function cat(x){var d=dias(x.proxima);if(!x.ultPrev)return 'sem';if(d!==null&&d<0)return 'atr';if(d!==null&&d<=30)return 'mes';return 'ok'}
+function shell(){
+  var setores={};L.forEach(function(x){if(x.setor)setores[x.setor]=1});
+  app.innerHTML='<h1>Cadastros</h1><div class="bar"><input id="q" type="search" placeholder="Buscar nome, setor, patrimônio ou ID" autocomplete="off"><select id="se"><option value="">Todos os setores</option>'+
+    Object.keys(setores).sort().map(function(s){return '<option>'+esc(s)+'</option>'}).join('')+'</select></div><div class="chips" id="ch"></div><div class="cnt" id="cnt"></div><div class="list" id="ls"></div>';
+  var q=document.getElementById('q'),se=document.getElementById('se');
+  q.value=F.q;se.value=F.setor;
+  q.oninput=function(){F.q=q.value;list()};se.onchange=function(){F.setor=se.value;list()};
+  list();
+}
+function list(){
+  var Q=sem(F.q).trim(),base=L.filter(function(x){
+    if(F.setor&&x.setor!==F.setor)return false;
+    if(Q&&sem([x.pc,x.setor,x.pat,x.id,x.ip].join(' ')).indexOf(Q)<0)return false;return true});
+  var n={todos:base.length,atr:0,mes:0,sem:0};base.forEach(function(x){var c=cat(x);if(n[c]!=null)n[c]++});
+  var lab=[['todos','Todos'],['atr','Preventiva atrasada'],['mes','Próximos 30 dias'],['sem','Sem preventiva']];
+  var ch=document.getElementById('ch');
+  ch.innerHTML=lab.map(function(l){return '<button class="chip" data-f="'+l[0]+'" aria-pressed="'+(F.f===l[0])+'">'+l[1]+' <small>'+n[l[0]]+'</small></button>'}).join('');
+  [].forEach.call(ch.querySelectorAll('.chip'),function(b){b.onclick=function(){F.f=b.getAttribute('data-f');list()}});
+  var v=F.f==='todos'?base:base.filter(function(x){return cat(x)===F.f});
+  document.getElementById('cnt').textContent=v.length+' equipamento'+(v.length===1?'':'s')+(L.length!==v.length?' de '+L.length:'');
+  document.getElementById('ls').innerHTML=v.length?v.map(function(x){
+    var d=dias(x.proxima),cls=d===null?'':(d<0?'late':(d<=30?'late':'ok')),txt=d===null?'':(d<0?'atrasada há '+(-d)+' d':(d===0?'é hoje':'em '+d+' d'));
+    return '<div class="it"><div><div class="nm">'+esc(x.pc||'(sem nome)')+'<span class="id">'+esc(x.id)+'</span></div>'+
+      '<div class="sub">'+esc(x.setor||'Sem setor')+(x.pat?' · Patrimônio '+esc(x.pat):'')+'</div>'+
+      '<div class="sub">'+(x.ultima?'Última: '+br(x.ultima)+' · '+esc(x.ultTipo)+(x.ultTec?' — '+esc(x.ultTec):''):'Sem manutenções registradas')+(x.qtd?' · '+x.qtd+' registro'+(x.qtd===1?'':'s'):'')+'</div></div>'+
+      '<div class="dt">Próxima preventiva<b>'+(x.proxima?br(x.proxima):'—')+'</b>'+(txt?'<span class="'+cls+'">'+txt+'</span>':'')+'</div>'+
+      '<div class="acts"><a href="e.html?id='+encodeURIComponent(x.id)+'">Ver detalhes</a><a href="./?id='+encodeURIComponent(x.id)+'&pc='+encodeURIComponent(x.pc)+'&setor='+encodeURIComponent(x.setor)+'&dono='+encodeURIComponent(x.id.split('-')[0])+'&pat='+encodeURIComponent(x.id.slice(x.id.indexOf('-')+1))+'">Registrar manutenção</a><a href="etiqueta.html?id='+encodeURIComponent(x.id)+'">Etiqueta</a></div></div>';
+  }).join(''):'<p class="load">Nenhum equipamento encontrado.</p>';
+}
+load();
+})();
+</script>
+</body>
+</html>
